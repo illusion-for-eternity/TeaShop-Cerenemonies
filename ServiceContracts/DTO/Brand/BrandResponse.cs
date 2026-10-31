@@ -1,4 +1,4 @@
-namespace ServiceContracts.DTO
+namespace ServiceContracts.DTO.Brand
 {
     public class BrandResponse
     {
