@@ -7,12 +7,12 @@ namespace ServiceContracts
     {
         List<TeaResponse> GetAllTeas();
 
-        TeaResponse? GetTeaById(Guid id);
+        TeaResponse? GetTeaById(Guid guid);
 
-        TeaResponse AddTea(TeaRequest? request);
+        TeaResponse AddTea(TeaRequest? teaRequest);
 
-        TeaResponse UpdateTea(Guid id, TeaRequest request);
+        TeaResponse UpdateTea(Guid id, TeaRequest teaRequest);
 
-        bool DeleteTea(Guid id);
+        bool DeleteTea(Guid guid);
     }
 }
