@@ -2,7 +2,7 @@ using ServiceContracts.DTO;
 
 namespace ServiceContracts
 {
-    public interface TeaService
+    public interface ITeaService
     {
         List<TeaResponse> GetAllTeas();
 
