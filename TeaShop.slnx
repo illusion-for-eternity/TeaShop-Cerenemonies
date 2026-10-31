@@ -1,2 +1,6 @@
 <Solution>
+  <Project Path="DataModel/DataModel.csproj" />
+  <Project Path="ServiceContracts/ServiceContracts.csproj" />
+  <Project Path="Services/Services.csproj" />
+  <Project Path="TeaShop/TeaShop.csproj" />
 </Solution>
