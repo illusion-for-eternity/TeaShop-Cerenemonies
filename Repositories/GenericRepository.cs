@@ -1,3 +1,4 @@
+using DataModel;
 using Repositories.Contracts;
 
 namespace Repositories
