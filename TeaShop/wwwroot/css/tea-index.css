@@ -1,0 +1,99 @@
+.empty-catalog {
+  padding: 70px 20px;
+  text-align: center;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.empty-catalog h3 {
+  margin-bottom: 10px;
+  font-family: Georgia, serif;
+  font-size: 24px;
+}
+
+.empty-catalog p {
+  color: var(--muted);
+}
+
+.tea-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.tea-card {
+  background: white;
+  border: 1px solid #e4e8e0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tea-card-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 190px;
+  background: #e4eee2;
+  text-decoration: none;
+}
+
+.tea-illustration {
+  font-size: 65px;
+}
+
+.tea-card-body {
+  padding: 22px;
+}
+
+.tea-type {
+  display: block;
+  color: #315b45;
+  font-size: 13px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.tea-title {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  margin: 0 0 25px;
+}
+
+.tea-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tea-price {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.details-link {
+  color: #315b45;
+  text-decoration: none;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e4e8e0;
+}
+
+@media (max-width: 900px) {
+  .tea-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .tea-grid {
+    grid-template-columns: 1fr;
+  }
+}
