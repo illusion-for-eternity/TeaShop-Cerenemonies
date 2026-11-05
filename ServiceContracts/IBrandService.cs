@@ -5,14 +5,14 @@ namespace ServiceContracts
 {
     public interface IBrandService
     {
-        List<BrandResponse> GetAllBrands();
+        Task<List<BrandResponse>> GetAllBrands();
 
-        BrandResponse? GetBrandById(Guid id);
+        Task<BrandResponse?> GetBrandByIdAsync(Guid guid);
 
-        BrandResponse AddBrand(BrandRequest request);
+        Task<BrandResponse> AddBrand(BrandRequest? brandRequest);
 
-        BrandResponse UpdateBrand(Guid id, BrandRequest request);
+        Task<BrandResponse> UpdateBrandAsync(Guid id, BrandRequest brandRequest);
 
-        bool DeleteBrand(Guid id);
+        Task<bool> DeleteBrand(Guid guid);
     }
 }

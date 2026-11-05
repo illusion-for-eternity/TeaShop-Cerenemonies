@@ -9,6 +9,7 @@ namespace ServiceContracts.DTO.Tea
         {
             CreateMap<TeaEntity, TeaResponse>();
             CreateMap<TeaRequest, TeaEntity>();
+            CreateMap<TeaResponse, TeaRequest>();
         }
     }
 }

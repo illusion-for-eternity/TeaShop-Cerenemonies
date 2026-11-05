@@ -5,14 +5,14 @@ namespace ServiceContracts
 {
     public interface ITeaService
     {
-        List<TeaResponse> GetAllTeas();
+        Task<List<TeaResponse>> GetAllTeas();
 
-        TeaResponse? GetTeaById(Guid guid);
+        Task<TeaResponse?> GetTeaByIdAsync(Guid guid);
 
-        TeaResponse AddTea(TeaRequest? teaRequest);
+        Task<TeaResponse> AddTea(TeaRequest? teaRequest);
 
-        TeaResponse UpdateTea(Guid id, TeaRequest teaRequest);
+        Task<TeaResponse> UpdateTeaAsync(Guid id, TeaRequest teaRequest);
 
-        bool DeleteTea(Guid guid);
+        Task<bool> DeleteTea(Guid guid);
     }
 }
