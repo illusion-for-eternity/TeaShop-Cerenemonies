@@ -2,7 +2,7 @@ using DataModel.Entities;
 
 namespace Repositories.Contracts
 {
-    public interface IBrandRepository : IGenericRepository<Brand, Guid>
+    public interface IBrandRepository : IGenericRepository<Brand, Guid?>
     {
 
     }

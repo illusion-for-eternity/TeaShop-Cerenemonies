@@ -4,11 +4,11 @@ namespace Repositories.Contracts
     {
         public Task<IQueryable<TEntity>> GetAllEntities();
 
-        public Task<TEntity?> GetEntity(Tkey tkey);
+        public Task<TEntity?> GetEntity(Tkey? tkey);
 
         public Task<TEntity> AddEntity(TEntity entity);
 
-        public Task<TEntity?> UpdateEntity(TEntity entity);
+        public Task<TEntity> UpdateEntity(TEntity entity);
 
         public Task<bool> DeketeAllEntities();
 

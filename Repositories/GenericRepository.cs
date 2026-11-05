@@ -39,12 +39,16 @@ namespace Repositories
             return _context.Set<TEntity>();
         }
 
-        public virtual async Task<TEntity?> GetEntity(Tkey tkey)
+        public virtual async Task<TEntity?> GetEntity(Tkey? tkey)
         {
+            if (tkey == null)
+            {
+                return null;
+            }
             return await _context.Set<TEntity>().FindAsync(tkey);
         }
 
-        public virtual async Task<TEntity?> UpdateEntity(TEntity entity)
+        public virtual async Task<TEntity> UpdateEntity(TEntity entity)
         {
             _context.Set<TEntity>().Update(entity);
 
