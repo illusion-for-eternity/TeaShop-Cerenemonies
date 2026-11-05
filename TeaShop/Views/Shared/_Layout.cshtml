@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title | Tea Shop & Ceremonies</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a asp-controller="Tea" asp-action="GetAll" class="brand">
+                <div class="logo">T</div>
+                <div>
+                    <h1>Tea Shop & Ceremonies</h1>
+                    <p>The Way Of The Tea</p>
+                </div>
+            </a>
+
+            <div class="nav-links">
+                <a asp-controller="Tea" asp-action="GetAll" class="nav-link">
+                    Catalog
+                </a>
+                <a asp-controller="Brand" asp-action="GetAll" class="nav-link">
+                    Brands
+                </a>
+
+                <span class="user-name"></span>
+                
+                <a asp-controller="Account" asp-action="Login" class="nav-link">
+                    Login
+                </a>
+                <a asp-controller="Account" asp-action="Register" class="nav-button">
+                    Register
+                </a>
+            </div>
+        </nav>
+
+        <main class="content">
+            @RenderBody()
+        </main>
+
+        <footer class="footer">
+            <p>© @DateTime.Now.Year Tea Shop & Ceremonies</p>
+            <p>Find your moment of calm.</p>
+        </footer>
+    </div>
+    @RenderSection("scripts", required: false)
+</body>
+
+</html>

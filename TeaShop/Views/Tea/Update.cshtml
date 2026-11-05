@@ -1,0 +1,100 @@
+@model TeaRequest
+
+@{
+    ViewBag.Title = "Edit Tea";
+    Guid teaId = (Guid)ViewBag.TeaId;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tea-form.css" asp-append-version="true">
+}
+
+<div class="form-container">
+    <div class="form-header">
+        <a asp-action="GetAll" class="back-link">← Back to Catalog</a>
+        <h2>Edit Tea</h2>
+        <p>Update the information about this tea.</p>
+    </div>
+
+    <form asp-controller="Tea" asp-action="Update" asp-route-guid="@teaId" method="post" class="tea-form">
+
+        <div asp-validation-summary="ModelOnly" class="validation-error"></div>
+
+        <div class="form-group">
+            <label asp-for="Name">Tea Name</label>
+            <input asp-for="Name" placeholder="Enter tea name" />
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Type">Tea Type</label>
+                <select asp-for="Type">
+                    <option value="">Select type</option>
+                    <option value="Green">Green</option>
+                    <option value="Black">Black</option>
+                    <option value="White">White</option>
+                    <option value="Oolong">Oolong</option>
+                </select>
+                <span asp-validation-for="Type"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Origin">Origin</label>
+                <input asp-for="Origin" placeholder="China, Japan..." />
+                <span asp-validation-for="Origin"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="SizeInGrams">Weight (g)</label>
+                <input asp-for="SizeInGrams" type="number" min="1" />
+                <span asp-validation-for="SizeInGrams"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Price">Price (UAH)</label>
+                <input asp-for="Price" type="number" min="0" step="0.01" />
+                <span asp-validation-for="Price"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Ingridients">Ingredients</label>
+            <textarea asp-for="Ingridients" rows="3"></textarea>
+            <span asp-validation-for="Ingridients"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="HealthBenefit">Health Benefits</label>
+            <textarea asp-for="HealthBenefit" rows="3"></textarea>
+            <span asp-validation-for="HealthBenefit"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="BrandId">Brand ID</label>
+                <select asp-for="BrandId">
+            @foreach (var brand in ViewBag.brandsList)
+                {
+                    <option value="@brand.BrandId">@brand.Name</option>
+                }
+                </select>
+
+            <span asp-validation-for="BrandId"></span>
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="GetAll" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+@section scripts{
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.4/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
+
+<script
+src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
+}

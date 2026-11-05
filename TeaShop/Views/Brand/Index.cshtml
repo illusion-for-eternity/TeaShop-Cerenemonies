@@ -1,0 +1,38 @@
+@model List<BrandResponse>
+
+@{
+    ViewBag.Title = "Tea Brands";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/brand-index.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">OUR BRANDS</span>
+        <h2>Discover Tea Brands</h2>
+        <p>Explore the brands behind our tea collection.</p>
+    </div>
+
+    <a asp-controller="Brand" asp-action="Add" class="btn-primary">
+        + Add Brand
+    </a>
+</div>
+
+@if (Model != null && Model.Count != 0)
+{
+    <div class="brand-grid">
+        @foreach (var brand in Model)
+        {
+            @await Html.PartialAsync("_BrandPriview", brand)
+        }
+    </div>
+}
+else
+{
+    <div class="empty-catalog">
+        <h3>No brands available</h3>
+        <p>Our brand collection is currently empty.</p>
+    </div>
+}

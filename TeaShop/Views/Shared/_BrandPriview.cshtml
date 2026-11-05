@@ -1,0 +1,48 @@
+@model BrandResponse
+
+<div class="brand-card">
+    <div class="brand-card-body">
+
+        <span class="brand-label">TEA BRAND</span>
+
+        <h3 class="brand-name">
+            @Model.Name
+        </h3>
+
+        <div class="brand-info">
+            <div class="brand-info-row">
+                <span class="info-label">Country</span>
+                <span class="info-value">
+                    @(Model.Country ?? "Unknown")
+                </span>
+            </div>
+
+            <div class="brand-info-row">
+                <span class="info-label">Founded</span>
+                <span class="info-value">
+                    @(Model.Founded?.ToString("yyyy") ?? "Unknown")
+                </span>
+            </div>
+        </div>
+
+        <div class="brand-card-bottom">
+            <a asp-controller="Brand" asp-action="GetById" asp-route-guid="@Model.BrandId" class="details-link">
+                Details →
+            </a>
+        </div>
+
+        <div class="admin-actions">
+            <a asp-controller="Brand" asp-action="Update" asp-route-guid="@Model.BrandId" class="edit-link">
+                Edit
+            </a>
+
+            <form asp-controller="Brand" asp-action="Delete" asp-route-guid="@Model.BrandId" method="post">
+
+                <button type="submit" class="delete-link " onclick="return confirm('Delete this tea?')">
+                    Delete
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>

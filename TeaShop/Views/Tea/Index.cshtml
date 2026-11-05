@@ -1,0 +1,38 @@
+@model List<TeaResponse>
+
+@{
+    ViewBag.Title = "Tea Catalog";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tea-index.css" asp-append-version="true">
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">OUR COLLECTION</span>
+        <h2>Discover Your Perfect Tea</h2>
+        <p>Explore our carefully selected tea collection.</p>
+    </div>
+
+    <a asp-controller="Tea" asp-action="Add" class="btn-primary">
+        + Add Tea
+    </a>
+</div>
+
+@if (Model != null && Model.Count != 0)
+{
+    <div class="tea-grid">
+        @foreach (var tea in Model)
+        {
+            @await Html.PartialAsync("_TeaPriview", tea)
+        }
+    </div>
+}
+else
+{
+    <div class="empty-catalog">
+        <h3>No teas available</h3>
+        <p>Our tea collection is currently empty.</p>
+    </div>
+}

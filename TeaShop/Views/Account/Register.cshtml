@@ -1,0 +1,41 @@
+@{
+    ViewBag.Title = "Register";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true">
+}
+
+<div class="auth-container">
+    <div class="auth-heading">
+        <div class="auth-logo">T</div>
+        <h2>Create Account</h2>
+        <p>Join our community of tea lovers.</p>
+    </div>
+
+    <form class="auth-form" method="post">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="Email" type="email" required />
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" name="Password" type="password" required />
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input id="confirmPassword" name="ConfirmPassword" type="password" required />
+        </div>
+
+        <button type="submit" class="btn-primary auth-submit">
+            Create Account
+        </button>
+    </form>
+
+    <p class="auth-footer">
+        Already have an account?
+        <a asp-action="Login">Sign In</a>
+    </p>
+</div>

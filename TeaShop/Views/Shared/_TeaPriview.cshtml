@@ -1,0 +1,34 @@
+@model TeaResponse
+
+<div class="tea-card">
+    <a asp-controller="Tea" asp-action="GetById" asp-route-guid="@Model.TeaId" class="tea-card-image">
+        <span class="tea-illustration">🍵</span>
+    </a>
+
+    <div class="tea-card-body">
+        <span class="tea-type">@Model.Type</span>
+
+        <h3 class="tea-title">@Model.Name</h3>
+
+        <div class="tea-card-bottom">
+            <span class="tea-price">@Model.Price.ToString("0.00") ₴</span>
+
+            <a asp-controller="Tea" asp-action="GetById" asp-route-guid="@Model.TeaId" class="details-link">
+                Details →
+            </a>
+        </div>
+
+
+        <div class="admin-actions">
+            <a asp-controller="Tea" asp-action="Update" asp-route-guid="@Model.TeaId" class="edit-link">
+                Edit
+            </a>
+
+            <form asp-controller="Tea" asp-action="Delete" asp-route-guid="@Model.TeaId" method="post">
+                <button type="submit" class="delete-link" onclick="return confirm('Delete this tea?')">
+                    Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

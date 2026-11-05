@@ -1,0 +1,43 @@
+@model TeaResponse
+
+@{
+    ViewBag.Title = Model.Name;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tea-details.css" asp-append-version="true">
+}
+
+<a asp-controller="Tea" asp-action="GetAll" class="back-link">
+    ← Back to Catalog
+</a>
+
+<div class="tea-details">
+    <div class="details-image">
+        <span>🍵</span>
+    </div>
+
+    <div class="details-content">
+        <span class="details-category">@Model.Type Tea</span>
+        <h2>@Model.Name</h2>
+
+        <p class="details-description">
+            Discover the unique character of this tea.
+        </p>
+
+        <div class="details-price">
+            @Model.Price.ToString("0.00") ₴
+        </div>
+
+        <div class="details-info">
+            <div><strong>Origin</strong><span>@Model.Origin</span></div>
+            <div><strong>Weight</strong><span>@Model.SizeInGrams g</span></div>
+            <div><strong>Ingredients</strong><span>@Model.Ingridients</span></div>
+            <div><strong>Health Benefits</strong><span>@Model.HealthBenefit</span></div>
+            <div><strong>Brand</strong><span>@Model.Brand.Name</span></div>
+        </div>
+        <a asp-controller="Tea" asp-action="Update" asp-route-guid="@Model.TeaId" class="btn-primary">
+            Edit Tea
+        </a>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+@model BrandResponse
+
+@{
+    ViewBag.Title = Model.Name;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/brand-details.css" asp-append-version="true" />
+}
+
+<a asp-controller="Brand" asp-action="GetAll" class="back-link">
+    ← Back to Brands
+</a>
+
+<div class="brand-details">
+
+    <div class="details-header">
+        <span class="eyebrow">TEA BRAND</span>
+
+        <h2>@Model.Name</h2>
+
+        <p>Discover more about this tea brand.</p>
+    </div>
+
+    <div class="details-info">
+
+        <div class="details-row">
+            <span class="details-label">Country</span>
+            <span class="details-value">
+                @(Model.Country ?? "Unknown")
+            </span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Founded</span>
+            <span class="details-value">
+                @(Model.Founded?.ToString("yyyy") ?? "Unknown")
+            </span>
+        </div>
+
+    </div>
+</div>

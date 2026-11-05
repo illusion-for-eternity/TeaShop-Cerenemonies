@@ -1,0 +1,69 @@
+@model BrandResponse
+
+@{
+    ViewBag.Title = "Update Brand";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tea-form.css" asp-append-version="true" />
+}
+
+<div class="form-container">
+
+    <div class="form-header">
+        <a asp-controller="Brand" asp-action="GetAll" class="back-link">
+            ← Back to Brands
+        </a>
+
+        <h2>Update Brand</h2>
+        <p>Edit the information about this tea brand.</p>
+    </div>
+
+    <form asp-controller="Brand" asp-action="Update" asp-route-guid="@Model.BrandId" method="post" class="tea-form">
+
+        <div asp-validation-summary="ModelOnly" class="validation-error"></div>
+
+        <div class="form-group">
+            <label asp-for="Name">Brand Name</label>
+
+            <input asp-for="Name" />
+
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Country">Country</label>
+
+            <input asp-for="Country" />
+
+            <span asp-validation-for="Country"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Founded">Founded</label>
+
+            <input asp-for="Founded" type="date" />
+
+            <span asp-validation-for="Founded"></span>
+        </div>
+
+        <div class="form-actions">
+            <a asp-controller="Brand" asp-action="GetAll" class="btn-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn-primary">
+                Save Changes
+            </button>
+        </div>
+
+    </form>
+</div>
+@section scripts{
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.4/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
+
+<script
+src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
+}
