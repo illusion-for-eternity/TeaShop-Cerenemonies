@@ -6,6 +6,6 @@ namespace DataModel.Entities
 
         public List<Tea> Teas { get; set; } = new();
 
-        public User User { get; set; }
+        // public User User { get; set; }
     }
 }

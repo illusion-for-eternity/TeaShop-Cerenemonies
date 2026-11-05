@@ -17,11 +17,9 @@ namespace DataModel.Entities
 
         public decimal Price { get; set; }
 
-        public Guid BrandId { get; set; }
+        public Guid? BrandId { get; set; }
 
-        public Brand Brand { get; set; } = new();
+        public Brand? Brand { get; set; }
 
     }
-
-
 }

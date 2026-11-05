@@ -10,6 +10,6 @@ namespace DataModel.Entities
 
         public DateOnly? Founded { get; set; }
 
-        public List<Tea> Teas { get; set; } = new();
+        public List<Tea>? Teas { get; set; }
     }
 }
