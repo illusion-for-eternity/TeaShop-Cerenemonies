@@ -1,0 +1,87 @@
+using AutoMapper;
+using DataModel.Entities;
+using Microsoft.AspNetCore.Mvc;
+using ServiceContracts;
+using ServiceContracts.DTO;
+using ServiceContracts.DTO.Brand;
+using ServiceContracts.DTO.Tea;
+//додати обробку помилок в контрелахх (вімдповіді+модел валідейшон)
+namespace TeaShop.Controllers
+{
+    [Route("[controller]")]
+    public class TeaController : Controller
+    {
+        private readonly ITeaService _teaService;
+
+        private readonly IMapper _mapper;
+
+        private readonly IBrandService _brandService;
+
+        public TeaController(ITeaService teaService, IBrandService brandService, IMapper mapper)
+        {
+            _teaService = teaService;
+            _brandService = brandService;
+            _mapper = mapper;
+        }
+
+        [Route("/")]
+        [Route("GetAll")]
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            List<TeaResponse> teaResponses = await _teaService.GetAllTeas();
+            return View("Index", teaResponses);
+        }
+
+        [HttpGet("[action]/{guid:guid}")]
+        public async Task<IActionResult> GetById(Guid guid)
+        {
+            TeaResponse? teaResponse = await _teaService.GetTeaByIdAsync(guid);
+            return View("Details", teaResponse);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Add(TeaRequest teaRequest)
+        {
+            await _teaService.AddTea(teaRequest);
+            return RedirectToAction("GetAll", "Tea");
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Add()
+        {
+            List<BrandResponse> brands = await _brandService.GetAllBrands();
+            ViewData["brandsList"] = brands;
+            return View();
+        }
+
+        [HttpGet("[action]/{guid:guid}")]
+        public async Task<IActionResult> Update(Guid guid)
+        {
+            TeaResponse? teaResponse = await _teaService.GetTeaByIdAsync(guid);
+            if (teaResponse == null)
+            {
+                return NotFound("vycfvguhb");
+            }
+            List<BrandResponse> brands = await _brandService.GetAllBrands();
+            ViewData["brandsList"] = brands;
+            ViewData["TeaId"] = guid;
+            TeaRequest teaRequest = _mapper.Map<TeaRequest>(teaResponse);
+            return View(teaRequest);
+        }
+
+        [HttpPost("[action]/{guid:guid}")]
+        public async Task<IActionResult> Update(Guid guid, TeaRequest teaRequest)
+        {
+            await _teaService.UpdateTeaAsync(guid, teaRequest);
+            return RedirectToAction("GetAll", "Tea");
+        }
+
+        [HttpPost("[action]/{guid:guid}")]
+        public async Task<IActionResult> Delete(Guid guid)
+        {
+            bool result = await _teaService.DeleteTea(guid);
+            return View("GetAll", "Tea");
+        }
+    }
+}
