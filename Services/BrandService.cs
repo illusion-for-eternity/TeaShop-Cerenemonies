@@ -4,6 +4,7 @@ using Repositories.Contracts;
 using ServiceContracts;
 using ServiceContracts.DTO;
 using ServiceContracts.DTO.Brand;
+using ServiceContracts.DTO.Tea;
 
 namespace Services
 {
@@ -65,6 +66,19 @@ namespace Services
                 return null;
             }
             return _mapper.Map<BrandResponse>(brand);
+        }
+
+        public async Task<List<TeaResponse>?> GetBrandTeas(Guid guid)
+        {
+            Brand? brand = await _brandRepository.GetEntity(guid);
+            if (brand == null)
+            {
+                throw new ArgumentNullException(nameof(brand));
+            }
+
+            List<Tea>? teas = brand.Teas;
+
+            return _mapper.Map<List<TeaResponse>>(teas);
         }
 
         public async Task<BrandResponse> UpdateBrandAsync(Guid guid, BrandRequest brandRequest)

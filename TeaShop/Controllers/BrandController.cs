@@ -34,6 +34,8 @@ namespace TeaShop.Controllers
                 return NotFound();
             }
 
+            ViewBag.Teas = await _brandService.GetBrandTeas(guid);
+
             return View("Details", brandResponse);
         }
 

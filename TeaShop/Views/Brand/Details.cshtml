@@ -39,4 +39,46 @@
         </div>
 
     </div>
+
+    <div class="brand-teas">
+
+        <div class="brand-teas-header">
+            <h3>Teas by @Model.Name</h3>
+            <p>Explore the tea collection from this brand.</p>
+        </div>
+
+        @if (ViewBag.Teas != null && ViewBag.Teas.Count > 0)
+        {
+            <div class="brand-tea-list">
+
+                @foreach (var tea in ViewBag.Teas)
+                {
+                    <div class="brand-tea-item">
+
+                        <div class="brand-tea-content">
+                            <h4>@tea.Name</h4>
+                            <span class="brand-tea-type">
+                                @tea.Type
+                            </span>
+                        </div>
+
+                        <a asp-controller="Tea" asp-action="GetById" asp-route-guid="@tea.TeaId" class="brand-tea-link">
+                            Details →
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="empty-catalog">
+                <h3>No teas available</h3>
+                <p>This brand doesn't have any teas yet.</p>
+            </div>
+        }
+
+    </div>
+
 </div>

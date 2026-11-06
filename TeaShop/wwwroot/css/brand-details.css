@@ -74,3 +74,141 @@
     flex-direction: column;
   }
 }
+
+/* Brand teas section */
+
+.brand-teas {
+  margin-top: 40px;
+}
+
+.brand-teas-header {
+  margin-bottom: 24px;
+}
+
+.brand-teas-header h3 {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  color: #26382e;
+  margin: 0 0 10px;
+}
+
+.brand-teas-header p {
+  font-size: 14px;
+  color: #78847a;
+  margin: 0;
+}
+
+/* Tea list */
+
+.brand-tea-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brand-tea-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+
+  padding: 20px 24px;
+  background: #f7f9f5;
+  border: 1px solid #e4e8e0;
+  border-radius: 12px;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.brand-tea-item:hover {
+  background: #edf3ea;
+  border-color: #c7d7c7;
+}
+
+/* Tea information */
+
+.brand-tea-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-tea-content h4 {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: #26382e;
+  margin: 0;
+}
+
+.brand-tea-type {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 10px;
+
+  background: #e4eee2;
+  color: #315b45;
+
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+}
+
+/* Details link */
+
+.brand-tea-link {
+  color: #315b45;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-tea-link:hover {
+  text-decoration: underline;
+}
+
+/* Empty list */
+
+.brand-teas .empty-catalog {
+  padding: 35px 20px;
+  text-align: center;
+  background: #f7f9f5;
+  border: 1px dashed #c7d7c7;
+  border-radius: 12px;
+}
+
+.brand-teas .empty-catalog h3 {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  color: #26382e;
+  margin: 0 0 8px;
+}
+
+.brand-teas .empty-catalog p {
+  font-size: 14px;
+  color: #78847a;
+  margin: 0;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .brand-tea-item {
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .brand-tea-link {
+    align-self: flex-end;
+  }
+
+  .brand-teas-header h3 {
+    font-size: 23px;
+  }
+}
