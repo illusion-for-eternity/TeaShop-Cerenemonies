@@ -1,3 +1,5 @@
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@model LoginDTO
 @{
     ViewBag.Title = "Login";
 }
@@ -13,16 +15,20 @@
         <p>Sign in to your Tea Shop account.</p>
     </div>
 
-    <form class="auth-form" method="post">
+    <form class="auth-form" method="post" asp-controller="Account" asp-action="Login">
         <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" name="Email" type="email" placeholder="you@example.com" required />
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" placeholder="you@example.com" />
+            <span asp-validation-for="Email"></span>
         </div>
 
         <div class="form-group">
-            <label for="password">Password</label>
-            <input id="password" name="Password" type="password" required />
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" />
+            <span asp-validation-for="Password"></span>
         </div>
+
+        <span>@ViewBag.Login</span>
 
         <button type="submit" class="btn-primary auth-submit">
             Sign In
@@ -31,6 +37,15 @@
 
     <p class="auth-footer">
         Don't have an account?
-        <a asp-action="Register">Create Account</a>
+        <a asp-controller="Account" asp-action="Register">Create Account</a>
     </p>
 </div>
+
+@section scripts{
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.4/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
+
+<script
+src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
+}

@@ -28,14 +28,22 @@
                     Brands
                 </a>
 
-                <span class="user-name"></span>
-                
-                <a asp-controller="Account" asp-action="Login" class="nav-link">
-                    Login
-                </a>
-                <a asp-controller="Account" asp-action="Register" class="nav-button">
-                    Register
-                </a>
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    <span class="user-name">@User.Identity?.Name</span>
+                    <a asp-controller="Account" asp-action="Logout" class="nav-link">
+                        Logout
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="nav-link">
+                        Login
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="nav-button">
+                        Register
+                    </a>
+                }
             </div>
         </nav>
 

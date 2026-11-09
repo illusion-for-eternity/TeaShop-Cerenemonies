@@ -1,10 +1,12 @@
 using System.Reflection;
 using DataModel.Entities;
+using DataModel.IdentityEntities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataModel
 {
-    public class DataModelContext : DbContext
+    public class DataModelContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         public DbSet<Tea> Teas { get; set; }
 

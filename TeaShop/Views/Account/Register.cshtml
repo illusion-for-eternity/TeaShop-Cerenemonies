@@ -1,3 +1,4 @@
+@model RegisterDTO
 @{
     ViewBag.Title = "Register";
 }
@@ -15,27 +16,52 @@
 
     <form class="auth-form" method="post">
         <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" name="Email" type="email" required />
+            <label asp-for="PersonName">Name</label>
+            <input asp-for="PersonName" />
+            <span asp-validation-for="PersonName"></span>
         </div>
 
         <div class="form-group">
-            <label for="password">Password</label>
-            <input id="password" name="Password" type="password" required />
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" />
+            <span asp-validation-for="Email"></span>
+        </div>
+
+
+        <div class="form-group">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" />
+            <span asp-validation-for="Password"></span>
         </div>
 
         <div class="form-group">
-            <label for="confirmPassword">Confirm Password</label>
-            <input id="confirmPassword" name="ConfirmPassword" type="password" required />
+            <label asp-for="ConfirmPassword">Password</label>
+            <input asp-for="ConfirmPassword" />
+            <span asp-validation-for="ConfirmPassword"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Phone">Phone</label>
+            <input asp-for="Phone" />
+            <span asp-validation-for="Phone"></span>
         </div>
 
         <button type="submit" class="btn-primary auth-submit">
             Create Account
         </button>
     </form>
+  
 
     <p class="auth-footer">
         Already have an account?
-        <a asp-action="Login">Sign In</a>
+        <a asp-controller="Account" asp-action="Login">Sign In</a>
     </p>
 </div>
+@section scripts{
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.4/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
+
+<script
+src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
+}
