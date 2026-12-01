@@ -46,6 +46,46 @@ namespace DataModel.Migrations
                     b.ToTable("Brands");
                 });
 
+            modelBuilder.Entity("DataModel.Entities.Cart", b =>
+                {
+                    b.Property<Guid>("CartId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("CartId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Carts");
+                });
+
+            modelBuilder.Entity("DataModel.Entities.CartItem", b =>
+                {
+                    b.Property<Guid>("CartItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TeaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("CartItemId");
+
+                    b.HasIndex("CartId");
+
+                    b.HasIndex("TeaId");
+
+                    b.ToTable("CartItems");
+                });
+
             modelBuilder.Entity("DataModel.Entities.Tea", b =>
                 {
                     b.Property<Guid>("TeaId")
@@ -291,6 +331,36 @@ namespace DataModel.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DataModel.Entities.Cart", b =>
+                {
+                    b.HasOne("DataModel.IdentityEntities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DataModel.Entities.CartItem", b =>
+                {
+                    b.HasOne("DataModel.Entities.Cart", "Cart")
+                        .WithMany("Items")
+                        .HasForeignKey("CartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Entities.Tea", "Tea")
+                        .WithMany()
+                        .HasForeignKey("TeaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cart");
+
+                    b.Navigation("Tea");
+                });
+
             modelBuilder.Entity("DataModel.Entities.Tea", b =>
                 {
                     b.HasOne("DataModel.Entities.Brand", "Brand")
@@ -354,6 +424,11 @@ namespace DataModel.Migrations
             modelBuilder.Entity("DataModel.Entities.Brand", b =>
                 {
                     b.Navigation("Teas");
+                });
+
+            modelBuilder.Entity("DataModel.Entities.Cart", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
