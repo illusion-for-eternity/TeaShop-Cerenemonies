@@ -16,6 +16,8 @@ namespace ServiceContracts
             Task<bool> DeleteItemFromCart(Guid userId, Guid teaId);
 
             Task<CartItemDTO> UpdateItemQuantity(Guid userId, Guid teaId, int quantity);
+
+            Task ClearCart(Guid userId);
         }
     }
 }

@@ -8,5 +8,6 @@ namespace Repositories.Contracts
         Task<Cart?> GetCartByUserId(Guid userId);
 
         Task AddCartItem(CartItem cartItem);
+        Task SaveChangesAsync();
     }
 }

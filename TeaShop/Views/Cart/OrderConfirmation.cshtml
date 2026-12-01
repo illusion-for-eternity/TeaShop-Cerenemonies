@@ -1,0 +1,39 @@
+@{
+    ViewBag.Title = "Order Confirmation";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-confirmation.css" asp-append-version="true" />
+}
+
+<div class="order-container">
+
+    <div class="order-card">
+
+        <div class="order-icon">✓</div>
+
+        <h1>Thank you for your order!</h1>
+
+        <p>
+            Your order request has been successfully submitted.
+        </p>
+
+        <div class="payment-info">
+
+            <h3>Payment Instructions</h3>
+
+            <p>
+                Payment instructions would be sent to your email address:
+            </p>
+
+            <strong>@ViewBag.Email</strong>
+
+        </div>
+
+        <a asp-controller="Tea" asp-action="GetAll" class="btn-primary">
+            Continue Shopping
+        </a>
+
+    </div>
+
+</div>

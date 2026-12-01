@@ -88,7 +88,6 @@
                         </div>
                     </div>
                 }
-
             </div>
 
             <aside class="cart-summary">
@@ -115,6 +114,14 @@
                 <a asp-controller="Tea" asp-action="GetAll" class="cart-primary-btn">
                     Continue Shopping
                 </a>
+
+                <form asp-controller="Cart" asp-action="OrderConfirmation" method="post">
+
+                    <button type="submit" class="cart-primary-btn">
+                        Place Order
+                    </button>
+
+                </form>
 
             </aside>
 

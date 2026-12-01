@@ -1,0 +1,60 @@
+.order-container {
+  max-width: 650px;
+  margin: 60px auto;
+  padding: 20px;
+}
+
+.order-card {
+  background: white;
+  padding: 40px;
+  border: 1px solid #dce5dc;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.order-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 25px;
+  border-radius: 50%;
+  background: #e7f1e7;
+  color: #47775b;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-card h1 {
+  color: #263d32;
+  margin-bottom: 15px;
+}
+
+.order-card p {
+  color: #64756a;
+  line-height: 1.6;
+}
+
+.payment-info {
+  background: #f5f8f4;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 25px 0;
+}
+
+.payment-info h3 {
+  color: #263d32;
+}
+
+.payment-info strong {
+  color: #47775b;
+}
+
+.order-note {
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.order-card .btn-primary {
+  display: inline-block;
+}

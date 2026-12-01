@@ -125,5 +125,19 @@ namespace Services
 
             return _mapper.Map<CartItemDTO>(cartItem);
         }
+
+        public async Task ClearCart(Guid userId)
+        {
+            Cart? cart = await _cartRepository.GetCartByUserId(userId);
+
+            if (cart == null)
+            {
+                throw new ArgumentException("Cart is not found");
+            }
+
+            cart.Items.Clear();
+
+            await _cartRepository.SaveChangesAsync();
+        }
     }
 }
