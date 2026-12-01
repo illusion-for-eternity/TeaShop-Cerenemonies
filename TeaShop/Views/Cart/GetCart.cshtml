@@ -1,0 +1,124 @@
+@model ServiceContracts.DTO.CartDTO
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
+
+<div class="cart-container">
+
+    <h1>Shopping Cart</h1>
+    <p class="cart-description">Manage the teas you've added to your cart.</p>
+
+    @if (Model.Items == null || !Model.Items.Any())
+    {
+        <div class="cart-empty">
+            <div class="cart-empty-icon">🍵</div>
+            <h2>Your cart is empty</h2>
+            <p>Explore our collection and find your perfect tea.</p>
+
+            <a asp-controller="Tea" asp-action="GetAll" class="cart-primary-btn">
+                Explore Teas
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+
+            <div class="cart-items">
+
+                @foreach (CartItemDTO item in Model.Items)
+                {
+                    <div class="cart-item">
+
+                        <div class="cart-item-image">🍵</div>
+
+                        <div class="cart-item-info">
+                            <h3>@item.TeaName</h3>
+
+                            <p class="cart-item-price">
+                                @item.TeaPrice.ToString("0.00") ₴ / item
+                            </p>
+
+                            <a asp-controller="Tea" asp-action="GetById" asp-route-guid="@item.TeaId" class="cart-details-link">
+                                View Details
+                            </a>
+                        </div>
+
+                        <div class="cart-item-actions">
+
+                            <span class="cart-item-total">
+                                @item.Price.ToString("0.00") ₴
+                            </span>
+
+                            <div class="quantity-control">
+
+                                <form asp-controller="Cart" asp-action="UpdateItemQuantity" asp-route-teaId="@item.TeaId"
+                                      method="post">
+
+                                    <input type="hidden" name="quantity" value="-1" />
+
+                                    <button type="submit" class="quantity-btn" disabled="@(item.Quantity <= 1)">
+                                        −
+                                    </button>
+                                </form>
+
+                                <span>@item.Quantity</span>
+
+                                <form asp-controller="Cart" asp-action="UpdateItemQuantity" asp-route-teaId="@item.TeaId"
+                                      method="post">
+
+                                    <input type="hidden" name="quantity" value="1" />
+
+                                    <button type="submit" class="quantity-btn">+</button>
+                                </form>
+
+                            </div>
+
+                            <form asp-controller="Cart" asp-action="DeleteItemFromCart" asp-route-teaId="@item.TeaId"
+                                  method="post">
+
+                                <button type="submit" class="cart-remove-btn">
+                                    Remove
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <aside class="cart-summary">
+
+                <h2>Cart Summary</h2>
+
+                <div class="summary-row">
+                    <span>Products</span>
+                    <span>@Model.Items.Count</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Total quantity</span>
+                    <span>@Model.Items.Sum(i => i.Quantity)</span>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row summary-total">
+                    <span>Total Price</span>
+                    <span>@Model.Items.Sum(i => i.Price).ToString("0.00") ₴</span>
+                </div>
+
+                <a asp-controller="Tea" asp-action="GetAll" class="cart-primary-btn">
+                    Continue Shopping
+                </a>
+
+            </aside>
+
+        </div>
+    }
+
+</div>

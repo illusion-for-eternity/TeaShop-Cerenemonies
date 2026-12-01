@@ -39,5 +39,10 @@
         <a asp-controller="Tea" asp-action="Update" asp-route-guid="@Model.TeaId" class="btn-primary">
             Edit Tea
         </a>
+
+        <form asp-controller="Cart" asp-action="AddItemToCart" asp-route-teaId="@Model.TeaId" method="post">
+            <button type="submit" class="btn-primary">Add to Cart</button>
+        </form>
+
     </div>
 </div>
