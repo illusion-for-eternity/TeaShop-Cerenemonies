@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using ServiceContracts.DTO;
+using ServiceContracts.ServiceContracts;
 
 namespace TeaShop.Controllers
 {
@@ -11,12 +12,15 @@ namespace TeaShop.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
 
+        private readonly ICartService _cartService;
+
         private readonly SignInManager<ApplicationUser> _signInManager;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ICartService cartService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _cartService = cartService;
         }
 
         [HttpGet]
@@ -51,6 +55,7 @@ namespace TeaShop.Controllers
             if (identityResult.Succeeded)
             {
                 await _signInManager.SignInAsync(applicationUser, isPersistent: false);//later TRUE?
+                await _cartService.CreateCart(applicationUser.Id);
                 return RedirectToAction(nameof(TeaController.GetAll), "Tea");
             }
             else
