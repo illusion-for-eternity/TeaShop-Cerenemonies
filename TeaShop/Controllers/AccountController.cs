@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using ServiceContracts.DTO;
 using ServiceContracts.ServiceContracts;
+using ServiceContracts.DTO.Enums;
 
 namespace TeaShop.Controllers
 {
@@ -16,11 +17,14 @@ namespace TeaShop.Controllers
 
         private readonly SignInManager<ApplicationUser> _signInManager;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ICartService cartService)
+        private readonly RoleManager<ApplicationRole> _roleManager;
+
+        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ICartService cartService, RoleManager<ApplicationRole> roleManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _cartService = cartService;
+            _roleManager = roleManager;
         }
 
         [HttpGet]
@@ -54,8 +58,46 @@ namespace TeaShop.Controllers
 
             if (identityResult.Succeeded)
             {
-                await _signInManager.SignInAsync(applicationUser, isPersistent: false);//later TRUE?
+                if (registerDTO.UserType == UserTypeOptions.Admin && !User.IsInRole("Admin"))
+                {
+                    if (await _roleManager.FindByNameAsync(UserTypeOptions.Admin.ToString()) is null)
+                    {
+                        ApplicationRole applicationRole = new ApplicationRole()
+                        {
+                            Name = UserTypeOptions.Admin.ToString()
+                        };
+
+                        await _roleManager.CreateAsync(applicationRole);
+                    }
+                    await _userManager.AddToRoleAsync(
+                applicationUser, UserTypeOptions.Admin.ToString());
+
+                }
+                else
+                {
+                    if (await _roleManager.FindByNameAsync(
+                        UserTypeOptions.User.ToString()) is null)
+                    {
+                        ApplicationRole applicationRole = new ApplicationRole()
+                        {
+                            Name = UserTypeOptions.User.ToString()
+                        };
+
+                        await _roleManager.CreateAsync(applicationRole);
+                    }
+
+                    await _userManager.AddToRoleAsync(
+                        applicationUser, UserTypeOptions.User.ToString());
+                }
+
                 await _cartService.CreateCart(applicationUser.Id);
+
+                if (User.Identity?.IsAuthenticated != true)
+                {
+                    await _signInManager.SignInAsync(
+                        applicationUser, isPersistent: false);
+                }
+
                 return RedirectToAction(nameof(TeaController.GetAll), "Tea");
             }
             else

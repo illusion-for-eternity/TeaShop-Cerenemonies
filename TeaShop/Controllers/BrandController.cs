@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceContracts;
 using ServiceContracts.DTO;
 using ServiceContracts.DTO.Brand;
+using ServiceContracts.DTO.Enums;
 
 namespace TeaShop.Controllers
 {
     [Route("[controller]")]
+    [Authorize(Roles = nameof(UserTypeOptions.Admin))]
     public class BrandController : Controller
     {
         private readonly IBrandService _brandService;
@@ -16,6 +19,7 @@ namespace TeaShop.Controllers
 
         [Route("GetAll")]
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
             List<BrandResponse> brandResponses = await _brandService.GetAllBrands();
@@ -24,6 +28,7 @@ namespace TeaShop.Controllers
         }
 
         [HttpGet("[action]/{guid:guid}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetById(Guid guid)
         {
             BrandResponse? brandResponse =

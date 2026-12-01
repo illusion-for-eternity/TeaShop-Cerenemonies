@@ -1,9 +1,11 @@
 using AutoMapper;
 using DataModel.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceContracts;
 using ServiceContracts.DTO;
 using ServiceContracts.DTO.Brand;
+using ServiceContracts.DTO.Enums;
 using ServiceContracts.DTO.Tea;
 //додати обробку помилок в контрелахх (вімдповіді+модел валідейшон)
 namespace TeaShop.Controllers
@@ -41,6 +43,7 @@ namespace TeaShop.Controllers
         }
 
         [HttpPost("[action]")]
+        [Authorize(Roles = nameof(UserTypeOptions.Admin))]
         public async Task<IActionResult> Add(TeaRequest teaRequest)
         {
             await _teaService.AddTea(teaRequest);
@@ -48,6 +51,7 @@ namespace TeaShop.Controllers
         }
 
         [HttpGet("[action]")]
+        [Authorize(Roles = nameof(UserTypeOptions.Admin))]
         public async Task<IActionResult> Add()
         {
             List<BrandResponse> brands = await _brandService.GetAllBrands();
@@ -56,6 +60,7 @@ namespace TeaShop.Controllers
         }
 
         [HttpGet("[action]/{guid:guid}")]
+        [Authorize(Roles = nameof(UserTypeOptions.Admin))]
         public async Task<IActionResult> Update(Guid guid)
         {
             TeaResponse? teaResponse = await _teaService.GetTeaByIdAsync(guid);
@@ -71,6 +76,7 @@ namespace TeaShop.Controllers
         }
 
         [HttpPost("[action]/{guid:guid}")]
+        [Authorize(Roles = nameof(UserTypeOptions.Admin))]
         public async Task<IActionResult> Update(Guid guid, TeaRequest teaRequest)
         {
             await _teaService.UpdateTeaAsync(guid, teaRequest);
@@ -78,10 +84,11 @@ namespace TeaShop.Controllers
         }
 
         [HttpPost("[action]/{guid:guid}")]
+        [Authorize(Roles = nameof(UserTypeOptions.Admin))]
         public async Task<IActionResult> Delete(Guid guid)
         {
             bool result = await _teaService.DeleteTea(guid);
-            return View("GetAll", "Tea");
+            return RedirectToAction(nameof(GetAll));
         }
     }
 }

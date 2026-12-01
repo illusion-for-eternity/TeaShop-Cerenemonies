@@ -31,18 +31,21 @@
             </a>
         </div>
 
-        <div class="admin-actions">
-            <a asp-controller="Brand" asp-action="Update" asp-route-guid="@Model.BrandId" class="edit-link">
-                Edit
-            </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="admin-actions">
+                <a asp-controller="Brand" asp-action="Update" asp-route-guid="@Model.BrandId" class="edit-link">
+                    Edit
+                </a>
 
-            <form asp-controller="Brand" asp-action="Delete" asp-route-guid="@Model.BrandId" method="post">
+                <form asp-controller="Brand" asp-action="Delete" asp-route-guid="@Model.BrandId" method="post">
 
-                <button type="submit" class="delete-link " onclick="return confirm('Delete this tea?')">
-                    Delete
-                </button>
-            </form>
-        </div>
+                    <button type="submit" class="delete-link " onclick="return confirm('Delete this tea?')">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        }
 
     </div>
 </div>

@@ -34,10 +34,13 @@
                     <a asp-controller="Account" asp-action="Logout" class="nav-link">
                         Logout
                     </a>
-
-                    <a asp-controller="Cart" asp-action="GetCart" class="nav-link">
-                        Cart
-                    </a>
+                    @if (User.IsInRole("User"))
+                    {
+                        <a asp-controller="Cart" asp-action="GetCart" class="nav-link">
+                            Cart
+                        </a>
+                    }
+                        
                 }
                 else
                 {

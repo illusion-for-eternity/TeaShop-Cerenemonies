@@ -1,13 +1,17 @@
 using System.Security.Claims;
 using DataModel.IdentityEntities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using ServiceContracts.DTO;
+using ServiceContracts.DTO.Enums;
 using ServiceContracts.ServiceContracts;
 
 namespace TeaShop.Controllers
 {
     [Route("[controller]")]
+    [Authorize(Roles = nameof(UserTypeOptions.User))]
     public class CartController : Controller
     {
         private readonly ICartService _cartService;
@@ -71,6 +75,33 @@ namespace TeaShop.Controllers
             }
             await _cartService.DeleteItemFromCart(applicationUser.Id, teaId);
             return RedirectToAction(nameof(GetCart), "Cart");
+        }
+
+        [HttpPost]
+        [Route("[action]")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OrderConfirmation()
+        {
+            ApplicationUser? applicationUser =
+                await _userManager.GetUserAsync(User);
+
+            if (applicationUser == null)
+            {
+                return NotFound();
+            }
+
+            CartDTO cart = await _cartService.GetCart(applicationUser.Id);
+
+            if (!cart.Items.Any())
+            {
+                return RedirectToAction(nameof(GetCart));
+            }
+
+            await _cartService.ClearCart(applicationUser.Id);
+
+            ViewBag.Email = applicationUser.Email;
+
+            return View();
         }
     }
 }

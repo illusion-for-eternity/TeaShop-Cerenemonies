@@ -15,9 +15,13 @@
         <p>Explore our carefully selected tea collection.</p>
     </div>
 
-    <a asp-controller="Tea" asp-action="Add" class="btn-primary">
-        + Add Tea
-    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="Tea" asp-action="Add" class="btn-primary">
+            + Add Tea
+        </a>
+    }
+
 </div>
 
 @if (Model != null && Model.Count != 0)

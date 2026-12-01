@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ServiceContracts.DTO.Enums;
 
 namespace ServiceContracts.DTO
 {
@@ -24,5 +25,7 @@ namespace ServiceContracts.DTO
         [DataType(DataType.Password)]
         [Compare("Password", ErrorMessage = "Password and confirm password do no match")]
         public string? ConfirmPassword { get; set; }
+
+        public UserTypeOptions UserType { get; set; } = UserTypeOptions.User;
     }
 }

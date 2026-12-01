@@ -15,9 +15,13 @@
         <p>Explore the brands behind our tea collection.</p>
     </div>
 
-    <a asp-controller="Brand" asp-action="Add" class="btn-primary">
-        + Add Brand
-    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="Brand" asp-action="Add" class="btn-primary">
+            + Add Brand
+        </a>
+    }
+
 </div>
 
 @if (Model != null && Model.Count != 0)
