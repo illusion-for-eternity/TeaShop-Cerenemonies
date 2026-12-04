@@ -12,4 +12,8 @@
     <ProjectReference Include="../ServiceContracts/ServiceContracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.3.0" />
+  </ItemGroup>
+
 </Project>
