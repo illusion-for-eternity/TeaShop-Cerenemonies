@@ -46,16 +46,24 @@
             <span asp-validation-for="Phone"></span>
         </div>
 
-            @if(User.IsInRole("Admin"))
-            {
+        @if (User.IsInRole("Admin"))
+        {
             <div class="form-group">
-            <label asp-for="UserType">User</label>
-            <input asp-for="UserType" type="radio" value="User" checked/>
-            <label asp-for="UserType">Admin</label>
-            <input asp-for="UserType" type="radio" value="Admin"/>
-            <span asp-validation-for="UserType"></span>
-             </div>
-            } 
+                <div class="role-group">
+                    <div>
+                        <label for="roleUser">User</label>
+                        <input asp-for="UserType" type="radio" id="roleUser" value="User" checked />
+                    </div>
+
+                    <div>
+                        <label for="roleAdmin">Admin</label>
+                        <input asp-for="UserType" type="radio" id="roleAdmin" value="Admin" />
+                    </div>
+                </div>
+
+                <span asp-validation-for="UserType"></span>
+            </div>
+        }
 
         <button type="submit" class="btn-primary auth-submit">
             Create Account
@@ -68,11 +76,15 @@
         <a asp-controller="Account" asp-action="Login">Sign In</a>
     </p>
 </div>
-@section scripts{
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js"></script>
+@section scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test="window.jQuery"
+            asp-fallback-src="~/jquery.min.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.4/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.4/jquery.validate.min.js"
+            asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
 
-<script
-src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
+    <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"
+    asp-fallback-test="window.jQuery.validator.unobtrusive"
+    asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
 }
