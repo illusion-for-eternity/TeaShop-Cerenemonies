@@ -58,17 +58,17 @@ namespace TeaShop.Controllers
 
             if (identityResult.Succeeded)
             {
-                if (registerDTO.UserType == UserTypeOptions.Admin && !User.IsInRole("Admin"))
+                if (registerDTO.UserType == UserTypeOptions.Admin && User.IsInRole("Admin"))
                 {
-                    if (await _roleManager.FindByNameAsync(UserTypeOptions.Admin.ToString()) is null)
-                    {
-                        ApplicationRole applicationRole = new ApplicationRole()
-                        {
-                            Name = UserTypeOptions.Admin.ToString()
-                        };
+                    // if (await _roleManager.FindByNameAsync(UserTypeOptions.Admin.ToString()) is null)
+                    // {
+                    //     ApplicationRole applicationRole = new ApplicationRole()
+                    //     {
+                    //         Name = UserTypeOptions.Admin.ToString()
+                    //     };
 
-                        await _roleManager.CreateAsync(applicationRole);
-                    }
+                    //     await _roleManager.CreateAsync(applicationRole);
+                    // }
                     await _userManager.AddToRoleAsync(
                 applicationUser, UserTypeOptions.Admin.ToString());
 
@@ -92,7 +92,7 @@ namespace TeaShop.Controllers
 
                 await _cartService.CreateCart(applicationUser.Id);
 
-                if (User.Identity?.IsAuthenticated != true)
+                if (User.Identity?.IsAuthenticated != true && !User.IsInRole("Admin"))
                 {
                     await _signInManager.SignInAsync(
                         applicationUser, isPersistent: false);
