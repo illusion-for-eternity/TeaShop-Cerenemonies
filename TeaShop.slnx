@@ -1,7 +1,9 @@
 <Solution>
   <Project Path="DataModel/DataModel.csproj" />
   <Project Path="Repositories/Repositories.csproj" />
+  <Project Path="SeleniumTests/SeleniumTests.csproj" />
   <Project Path="ServiceContracts/ServiceContracts.csproj" />
   <Project Path="Services/Services.csproj" />
   <Project Path="TeaShop/TeaShop.csproj" />
+  <Project Path="Tests/Tests.csproj" />
 </Solution>
