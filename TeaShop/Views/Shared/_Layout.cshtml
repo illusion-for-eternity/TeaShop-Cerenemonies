@@ -40,7 +40,12 @@
                             Cart
                         </a>
                     }
-                        
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="nav-button">
+                            Register
+                        </a>
+                    }
                 }
                 else
                 {
@@ -63,6 +68,27 @@
             <p>Find your moment of calm.</p>
         </footer>
     </div>
+    <dialog id="deleteDialog">
+
+        <h2>Confirm deletion</h2>
+
+        <p id="deleteMessage"></p>
+
+        <form method="dialog" class="form-actions">
+
+            <button value="cancel" class="btn-secondary">
+                Cancel
+            </button>
+
+            <button value="delete" class="btn-danger">
+                Delete
+            </button>
+
+        </form>
+
+    </dialog>
+
+    <script src="~/js/dialog.js" asp-append-version="true"></script>
     @RenderSection("scripts", required: false)
 </body>
 

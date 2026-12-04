@@ -21,15 +21,20 @@
         @if (User.IsInRole("Admin"))
         {
             <div class="admin-actions">
+
                 <a asp-controller="Tea" asp-action="Update" asp-route-guid="@Model.TeaId" class="edit-link">
                     Edit
                 </a>
 
-                <form asp-controller="Tea" asp-action="Delete" asp-route-guid="@Model.TeaId" method="post">
-                    <button type="submit" class="delete-link" onclick="return confirm('Delete this tea?')">
+                <form asp-controller="Tea" asp-action="Delete" asp-route-guid="@Model.TeaId" method="post"
+                      class="delete-form">
+
+                    <button type="submit" class="delete-link">
                         Delete
                     </button>
+
                 </form>
+
             </div>
         }
 

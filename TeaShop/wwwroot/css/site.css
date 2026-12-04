@@ -199,3 +199,30 @@ button {
     padding-top: 28px;
   }
 }
+
+dialog {
+  width: 420px;
+  max-width: 90%;
+  padding: 30px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+dialog h2 {
+  margin: 0 0 15px;
+  font-size: 24px;
+}
+
+dialog p {
+  color: var(--muted);
+}
+
+dialog .form-actions {
+  margin-top: 25px;
+}

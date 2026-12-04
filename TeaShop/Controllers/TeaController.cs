@@ -88,6 +88,12 @@ namespace TeaShop.Controllers
         public async Task<IActionResult> Delete(Guid guid)
         {
             bool result = await _teaService.DeleteTea(guid);
+
+            if (!result)
+            {
+                return NotFound();
+            }
+
             return RedirectToAction(nameof(GetAll));
         }
     }

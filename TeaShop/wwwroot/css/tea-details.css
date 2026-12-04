@@ -17,7 +17,7 @@
   display: grid;
   place-items: center;
   min-height: 440px;
-  background: linear-gradient(135deg, #e6ebdb, #cddbc3);
+  background: #cddbc3;
   border-radius: 18px;
 }
 
