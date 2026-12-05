@@ -109,5 +109,95 @@ public class BrandServiceTests
 
     #endregion
 
+    #region DeleteBrand
 
+    [Fact]
+    public async Task DeleteBrand_BrandGuidExists_ReturnTrue()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID, Name = "BestTea" };
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+        _brandrepo.Setup(d => d.DeleteEntity(It.Is<Brand>(b => b.BrandId == BRAND_ID))).ReturnsAsync(true);
+
+        // Act
+        var actual = await service.DeleteBrand(BRAND_ID);
+
+        // Assert
+        Assert.True(actual);
+    }
+
+    [Fact]
+    public async Task DeleteBrand_BrandGuidDoesNotExist_ReturnFalse()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand? brandFromRepoGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+
+        // Act
+        var actual = await service.DeleteBrand(BRAND_ID);
+
+        // Assert
+        Assert.False(actual);
+    }
+
+    [Fact]
+    public async Task DeleteBrand_BrandGuidDoesNotExist_CallsBrandRepositoryDeleteEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand? brandFromRepoGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+
+        // Act
+        await service.DeleteBrand(BRAND_ID);
+
+        // Assert
+        _brandrepo.Verify(r => r.DeleteEntity(It.IsAny<Brand>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteBrand_BrandGuidExists_CallsBrandRepositoryDeleteEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID };
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+        _brandrepo.Setup(d => d.DeleteEntity(It.IsAny<Brand>())).ReturnsAsync(true);
+
+        // Act
+        await service.DeleteBrand(BRAND_ID);
+
+        // Assert
+        _brandrepo.Verify(r => r.DeleteEntity(It.IsAny<Brand>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteBrand_ValidBrandGuid_CallsBrandRepositoryGetEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand brandFromRepoGet = new Brand();
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+        _brandrepo.Setup(d => d.DeleteEntity(It.IsAny<Brand>())).ReturnsAsync(true);
+
+        // Act
+        await service.DeleteBrand(BRAND_ID);
+
+        // Assert
+        _brandrepo.Verify(r => r.GetEntity(It.IsAny<Guid?>()), Times.Once);
+    }
+
+    #endregion
 }
