@@ -69,7 +69,7 @@ namespace Services
 
             if (brand == null)
             {
-                throw new ArgumentNullException(nameof(brand));
+                throw new ArgumentException(nameof(brand));
             }
 
             return brand.Teas?.Select(tea => tea.ToTeaResponse()).ToList() ?? new List<TeaResponse>();
