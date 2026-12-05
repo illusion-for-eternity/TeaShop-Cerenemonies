@@ -1,0 +1,113 @@
+using System.Runtime.InteropServices;
+using DataModel.Entities;
+using Moq;
+using Repositories.Contracts;
+using ServiceContracts.DTO.Brand;
+using ServiceContracts.DTO.Tea;
+using Services;
+using Xunit.Sdk;
+
+namespace Tests;
+
+public class BrandServiceTests
+{
+    private readonly Mock<IBrandRepository> _brandrepo = new();
+
+    private BrandService CreateService()
+    {
+        return new BrandService(_brandrepo.Object);
+    }
+
+    #region AddBrand
+
+
+    [Fact]
+    public async Task AddBrand_NullBrandRequest_ThrowsArgumentNullException()
+    {
+        //Arrange
+        var service = CreateService();
+        BrandRequest? nullBrandRequest = null;
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentNullException>(() => service.AddBrand(nullBrandRequest));
+    }
+
+    [Fact]
+    public async Task AddBrand_ValidBrandRequest_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+
+        const string BRAND_NAME = "BestTea";
+        const string COUNTRY = "China";
+        Guid BRAND_ID = Guid.NewGuid();
+
+        BrandRequest brandRequest = new BrandRequest() { Name = BRAND_NAME, Country = COUNTRY, };
+
+        Brand brandFromAdd = new Brand() { BrandId = BRAND_ID, Name = BRAND_NAME, Country = COUNTRY, };
+
+        BrandResponse expectedBrandResponse = new BrandResponse()
+        { BrandId = BRAND_ID, Name = BRAND_NAME, Country = COUNTRY, };
+
+        _brandrepo.Setup(a => a.AddEntity(It.Is<Brand>(b => b.Name == BRAND_NAME && b.Country == COUNTRY))).ReturnsAsync(brandFromAdd);
+
+        // Act
+        var actualBrandResponse = await service.AddBrand(brandRequest);
+
+        // Assert
+        Assert.Equivalent(expectedBrandResponse, actualBrandResponse, strict: true);
+    }
+
+    [Fact]
+    public async Task AddBrand_ValidBrandRequest_GeneratesBrandId()
+    {
+        // Arrange
+        var service = CreateService();
+
+        BrandRequest brandRequest = new BrandRequest() { Name = "BestTea" };
+        Brand brandFromAdd = new Brand();
+
+        _brandrepo.Setup(a => a.AddEntity(It.IsAny<Brand>())).ReturnsAsync(brandFromAdd);
+
+        // Act
+        await service.AddBrand(brandRequest);
+
+        // Assert
+        _brandrepo.Verify(r => r.AddEntity(It.Is<Brand>(b => b.BrandId != Guid.Empty)), Times.Once);
+    }
+
+    [Fact]
+    public async Task AddBrand_ValidBrandRequest_CallsBrandRepositoryAddEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        BrandRequest brandRequest = new BrandRequest() { Name = "BestTea" };
+        Brand brandFromAdd = new Brand();
+
+        _brandrepo.Setup(a => a.AddEntity(It.IsAny<Brand>())).ReturnsAsync(brandFromAdd);
+
+        // Act
+        await service.AddBrand(brandRequest);
+
+        // Assert
+        _brandrepo.Verify(r => r.AddEntity(It.IsAny<Brand>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task AddBrand_NullBrandRequest_CallsBrandRepositoryAddEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        BrandRequest? nullBrandRequest = null;
+
+        // Act
+        await Record.ExceptionAsync(() => service.AddBrand(nullBrandRequest));
+
+        // Assert
+        _brandrepo.Verify(r => r.AddEntity(It.IsAny<Brand>()), Times.Never);
+    }
+
+    #endregion
+
+
+}
