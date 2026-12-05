@@ -4,6 +4,7 @@ using Repositories.Contracts;
 using ServiceContracts.DTO.Brand;
 using ServiceContracts.DTO.Tea;
 using Services;
+using Xunit.Sdk;
 
 namespace Tests;
 
@@ -161,5 +162,93 @@ public class TeaServiceTests
 
     #endregion
 
+    #region DeleteTea
 
+    [Fact]
+    public async Task DeleteTea_TeaGuidExists_ReturnTrue()
+    {
+        //Arrange
+        var service = CreateService();
+        const string TEA_NAME = "tea";
+        Guid TEA_ID = Guid.NewGuid();
+        Tea teaFromRepoGet = new Tea() { Name = TEA_NAME, TeaId = TEA_ID };
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+        _tearepo.Setup(d => d.DeleteEntity(It.Is<Tea>(t => t.TeaId == TEA_ID))).ReturnsAsync(true);
+
+        // Act
+        var actualTeaResponce = await service.DeleteTea(TEA_ID);
+
+        //Assert
+        Assert.True(actualTeaResponce);
+    }
+
+    [Fact]
+    public async Task DeleteTea_TeaGuidDoesNotExist_ReturnFalse()
+    {
+        //Arrange
+        var service = CreateService();
+        Guid NON_EXISTANT_TEA_ID = Guid.NewGuid();
+        Tea? teaFromRepoGet = null;
+        _tearepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(teaFromRepoGet);
+
+        // Act
+        var actualTeaResponce = await service.DeleteTea(NON_EXISTANT_TEA_ID);
+
+        //Assert
+        Assert.False(actualTeaResponce);
+    }
+
+    [Fact]
+    public async Task DeleteTea_TeaGuidDoesNotExist_CallsTeaRepositoryDeleteEntityNever()
+    {
+        //Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        Guid NON_EXISTANT_TEA_ID = Guid.NewGuid();
+        Tea? teaFromRepoGet = null;
+        _tearepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(teaFromRepoGet);
+
+        // Act
+        await service.DeleteTea(NON_EXISTANT_TEA_ID);
+
+        //Assert
+        _tearepo.Verify(r => r.DeleteEntity(It.IsAny<Tea>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteTea_TeaGuidExists_CallsTeaRepositoryDeleteEntityOnce()
+    {
+        //Arrange
+        var service = CreateService();
+        const string TEA_NAME = "tea";
+        Guid TEA_ID = Guid.NewGuid();
+        Tea teaFromRepoGet = new Tea() { Name = TEA_NAME, TeaId = TEA_ID };
+        _tearepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(teaFromRepoGet);
+        _tearepo.Setup(d => d.DeleteEntity(It.Is<Tea>(t => t.TeaId == TEA_ID))).ReturnsAsync(true);
+
+        // Act
+        await service.DeleteTea(TEA_ID);
+
+        //Assert
+        _tearepo.Verify(r => r.DeleteEntity(teaFromRepoGet), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteTea_ValidTeaGuid_CallsTeaRepositoryGetEntityOnce()
+    {
+        //Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        Tea teaFromRepoGet = new Tea();
+        _tearepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(teaFromRepoGet);
+        _tearepo.Setup(d => d.DeleteEntity(It.IsAny<Tea>())).ReturnsAsync(true);
+
+        // Act
+        await service.DeleteTea(TEA_ID);
+
+        //Assert
+        _tearepo.Verify(r => r.GetEntity(It.IsAny<Guid?>()), Times.Once);
+    }
+
+    #endregion
 }
