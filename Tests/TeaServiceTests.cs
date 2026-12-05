@@ -41,12 +41,12 @@ public class TeaServiceTests
         Guid BRAND_ID = Guid.NewGuid();
 
         TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, Type = TEA_TYPE, BrandId = BRAND_ID };
-        Brand brand = new Brand() { BrandId = BRAND_ID, Name = BRAND_NAME };
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID, Name = BRAND_NAME };
         BrandResponse brandResponse = new BrandResponse() { BrandId = BRAND_ID, Name = BRAND_NAME };
         TeaResponse expectedteaResponse = new TeaResponse() { Name = TEA_NAME, Type = TEA_TYPE, Brand = brandResponse };
         Tea tea = new Tea() { Name = TEA_NAME, Type = TEA_TYPE };
 
-        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid>(b => b == teaRequest.BrandId))).ReturnsAsync(brand);
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid>(b => b == teaRequest.BrandId))).ReturnsAsync(brandFromRepoGet);
         _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t == tea))).ReturnsAsync(tea);
 
         // Act
