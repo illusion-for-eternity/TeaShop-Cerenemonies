@@ -74,14 +74,24 @@ namespace Services
             return tea.ToTeaResponse();
         }
 
-        public async Task<TeaResponse> UpdateTeaAsync(
-            Guid guid, TeaRequest teaRequest)
+        public async Task<TeaResponse> UpdateTeaAsync(Guid guid, TeaRequest? teaRequest)
         {
+            if (teaRequest == null)
+            {
+                throw new ArgumentNullException(nameof(teaRequest));
+            }
+
             Tea? tea = await _teaRepository.GetEntity(guid);
 
             if (tea == null)
             {
-                throw new Exception("No tea with such id exists");
+                throw new ArgumentException("No tea with such id exists", nameof(guid));
+            }
+            Brand? brand = await _brandRepository.GetEntity(teaRequest.BrandId);
+
+            if (brand == null)
+            {
+                throw new ArgumentException("Brand is not found", nameof(teaRequest.BrandId));
             }
 
             tea.Name = teaRequest.Name;
@@ -91,18 +101,12 @@ namespace Services
             tea.HealthBenefit = teaRequest.HealthBenefit;
             tea.Ingridients = teaRequest.Ingridients;
             tea.Price = teaRequest.Price;
+            tea.Brand = brand;
+            tea.BrandId = brand.BrandId;
 
-            Brand? brand = await _brandRepository.GetEntity(teaRequest.BrandId);
+            Tea updatedTea = await _teaRepository.UpdateEntity(tea);
 
-            if (brand != null)
-            {
-                tea.Brand = brand;
-                tea.BrandId = brand.BrandId;
-            }
-
-            Tea? updatedTea = await _teaRepository.UpdateEntity(tea);
-
-            return updatedTea!.ToTeaResponse();
+            return updatedTea.ToTeaResponse();
         }
     }
 }
