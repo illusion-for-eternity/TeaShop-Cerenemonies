@@ -69,7 +69,7 @@ namespace Services
 
             if (brand == null)
             {
-                throw new ArgumentException(nameof(brand));
+                throw new ArgumentException("No brand with such id exists", nameof(guid));
             }
 
             return brand.Teas?.Select(tea => tea.ToTeaResponse()).ToList() ?? new List<TeaResponse>();
@@ -86,7 +86,7 @@ namespace Services
 
             if (brand == null)
             {
-                throw new ArgumentException(nameof(brand));
+                throw new ArgumentException("No brand with such id exists", nameof(guid));
             }
 
             brand.Name = brandRequest.Name;
