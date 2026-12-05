@@ -200,4 +200,78 @@ public class BrandServiceTests
     }
 
     #endregion
+
+    #region GetAllBrands
+
+    [Fact]
+    public async Task GetAllBrands_EmptyBrandsList_ReturnsEmptyList()
+    {
+        // Arrange
+        var service = CreateService();
+        List<Brand> brandListFromGetAll = new List<Brand>();
+        _brandrepo.Setup(g => g.GetAllEntities()).ReturnsAsync(brandListFromGetAll.AsQueryable());
+
+        // Act
+        var actualBrandList = await service.GetAllBrands();
+
+        // Assert
+        Assert.Empty(actualBrandList);
+    }
+
+    [Fact]
+    public async Task GetAllBrands_BrandsListWithBrands_ReturnsExpectedCount()
+    {
+        // Arrange
+        var service = CreateService();
+        List<Brand> brandListFromGetAll = new List<Brand>()
+        {
+            new Brand() { Name = "Brand-1" },
+            new Brand() { Name = "Brand-2" }
+        };
+        const int EXPECTED_LIST_COUNT = 2;
+
+        _brandrepo.Setup(g => g.GetAllEntities()).ReturnsAsync(brandListFromGetAll.AsQueryable());
+
+        // Act
+        var actualBrandList = await service.GetAllBrands();
+
+        // Assert
+        Assert.Equal(EXPECTED_LIST_COUNT, actualBrandList.Count);
+    }
+
+    [Fact]
+    public async Task GetAllBrands_BrandsListWithBrands_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+        const string BRAND_NAME = "BestTea";
+        List<Brand> brandListFromGetAll = new List<Brand>() { new Brand() { Name = BRAND_NAME } };
+        List<BrandResponse> expectedBrandList = new List<BrandResponse>() { new BrandResponse() { Name = BRAND_NAME } };
+
+        _brandrepo.Setup(g => g.GetAllEntities()).ReturnsAsync(brandListFromGetAll.AsQueryable());
+
+        // Act
+        var actualBrandList = await service.GetAllBrands();
+
+        // Assert
+        Assert.Equivalent(expectedBrandList, actualBrandList, strict: true);
+    }
+
+    [Fact]
+    public async Task GetAllBrands_CallsRepositoryGetAllOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        List<Brand> brandListFromGetAll = new List<Brand>();
+
+        _brandrepo.Setup(g => g.GetAllEntities()).ReturnsAsync(brandListFromGetAll.AsQueryable());
+
+        // Act
+        await service.GetAllBrands();
+
+        // Assert
+        _brandrepo.Verify(g => g.GetAllEntities(), Times.Once);
+    }
+
+    #endregion
 }
