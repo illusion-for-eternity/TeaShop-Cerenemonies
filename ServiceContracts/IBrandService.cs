@@ -12,7 +12,7 @@ namespace ServiceContracts
 
         Task<BrandResponse> AddBrand(BrandRequest? brandRequest);
 
-        Task<BrandResponse> UpdateBrandAsync(Guid id, BrandRequest brandRequest);
+        Task<BrandResponse> UpdateBrandAsync(Guid id, BrandRequest? brandRequest);
 
         Task<bool> DeleteBrand(Guid guid);
 

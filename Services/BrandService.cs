@@ -75,22 +75,27 @@ namespace Services
             return brand.Teas?.Select(tea => tea.ToTeaResponse()).ToList() ?? new List<TeaResponse>();
         }
 
-        public async Task<BrandResponse> UpdateBrandAsync(Guid guid, BrandRequest brandRequest)
+        public async Task<BrandResponse> UpdateBrandAsync(Guid guid, BrandRequest? brandRequest)
         {
+            if (brandRequest == null)
+            {
+                throw new ArgumentNullException(nameof(brandRequest));
+            }
+
             Brand? brand = await _brandRepository.GetEntity(guid);
 
             if (brand == null)
             {
-                throw new ArgumentNullException(nameof(brandRequest));
+                throw new ArgumentException(nameof(brand));
             }
 
             brand.Name = brandRequest.Name;
             brand.Country = brandRequest.Country;
             brand.Founded = brandRequest.Founded;
 
-            await _brandRepository.UpdateEntity(brand);
+            Brand updatedBrand = await _brandRepository.UpdateEntity(brand);
 
-            return brand.ToBrandResponse();
+            return updatedBrand.ToBrandResponse();
         }
     }
 }
