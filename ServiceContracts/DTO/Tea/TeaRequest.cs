@@ -24,6 +24,7 @@ namespace ServiceContracts.DTO.Tea
 
         public decimal Price { get; set; }
 
+        [Required]
         public Guid? BrandId { get; set; }
     }
 }

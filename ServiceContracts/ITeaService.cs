@@ -11,7 +11,7 @@ namespace ServiceContracts
 
         Task<TeaResponse> AddTea(TeaRequest? teaRequest);
 
-        Task<TeaResponse> UpdateTeaAsync(Guid id, TeaRequest teaRequest);
+        Task<TeaResponse> UpdateTeaAsync(Guid id, TeaRequest? teaRequest);
 
         Task<bool> DeleteTea(Guid guid);
     }

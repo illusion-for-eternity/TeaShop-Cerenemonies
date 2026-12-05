@@ -18,7 +18,9 @@ namespace DataModel.Configurations
             builder.Property(p => p.Ingridients).HasMaxLength(40);
             builder.Property(p => p.Price).IsRequired();
 
-            builder.HasOne(t => t.Brand).WithMany(b => b.Teas).HasForeignKey(t => t.BrandId).IsRequired(false); ;
+            builder.HasOne(t => t.Brand).WithMany(b => b.Teas).HasForeignKey(t => t.BrandId).IsRequired(true); ;
         }
     }
 }
+
+
