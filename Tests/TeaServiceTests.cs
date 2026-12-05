@@ -18,8 +18,10 @@ public class TeaServiceTests
         return new TeaService(_tearepo.Object, _brandrepo.Object);
     }
 
+    #region AddTea
+
     [Fact]
-    public async Task AddTea_NullTeaRequest_TrowsArgumentNullException()
+    public async Task AddTea_NullTeaRequest_ThrowsArgumentNullException()
     {
         //Arrange
         var service = CreateService();
@@ -45,8 +47,8 @@ public class TeaServiceTests
         TeaResponse expectedteaResponse = new TeaResponse() { Name = TEA_NAME, Brand = brandResponse };
         Tea teaFromRepoAdd = new Tea() { Name = TEA_NAME, Brand = brandFromRepoGet, BrandId = BRAND_ID };
 
-        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid>(b => b == teaRequest.BrandId))).ReturnsAsync(brandFromRepoGet);
-        _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t.Name == TEA_NAME && t.BrandId == BRAND_ID))).ReturnsAsync(teaFromRepoAdd);
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(b => b == teaRequest.BrandId))).ReturnsAsync(brandFromRepoGet);
+        _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t.Name == TEA_NAME && t.BrandId == BRAND_ID && t.Brand == brandFromRepoGet))).ReturnsAsync(teaFromRepoAdd);
 
         // Act
         var actualTeaResponce = await service.AddTea(teaRequest);
@@ -54,4 +56,110 @@ public class TeaServiceTests
         //Assert
         Assert.Equivalent(expectedteaResponse, actualTeaResponce, strict: true);
     }
+
+    [Fact]
+    public async Task AddTea_ValidTeaRequestButBrandNotFound_ThrowsArgumentException()
+    {
+        //Arrange
+        var service = CreateService();
+
+        const string TEA_NAME = "tea";
+        Guid BRAND_ID = Guid.NewGuid();
+
+        TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, BrandId = BRAND_ID };
+        Brand? brandFromRepoGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.AddTea(teaRequest));
+    }
+
+    [Fact]
+    public async Task AddTea_ValidTeaRequest_CallsTeaRepositoryAddEntityOnce()
+    {
+        //Arrange
+        var service = CreateService();
+
+        const string TEA_NAME = "tea";
+        const string BRAND_NAME = "BestTea";
+        Guid BRAND_ID = Guid.NewGuid();
+
+        TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, BrandId = BRAND_ID };
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID, Name = BRAND_NAME };
+        Tea teaFromRepoAdd = new Tea() { Name = TEA_NAME, Brand = brandFromRepoGet, BrandId = BRAND_ID };
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(b => b == teaRequest.BrandId))).ReturnsAsync(brandFromRepoGet);
+        _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t.Name == TEA_NAME && t.BrandId == BRAND_ID))).ReturnsAsync(teaFromRepoAdd);
+
+        // Act
+        await service.AddTea(teaRequest);
+
+        //Assert
+        _tearepo.Verify(r => r.AddEntity(It.IsAny<Tea>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task AddTea_ValidTeaRequest_CallsBrandRepositoryGetEntityOnce()
+    {
+        //Arrange
+        var service = CreateService();
+
+        const string TEA_NAME = "tea";
+        const string BRAND_NAME = "BestTea";
+        Guid BRAND_ID = Guid.NewGuid();
+
+        TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, BrandId = BRAND_ID };
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID, Name = BRAND_NAME };
+        Tea teaFromRepoAdd = new Tea() { Name = TEA_NAME, Brand = brandFromRepoGet, BrandId = BRAND_ID };
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(b => b == teaRequest.BrandId))).ReturnsAsync(brandFromRepoGet);
+        _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t.Name == TEA_NAME && t.BrandId == BRAND_ID))).ReturnsAsync(teaFromRepoAdd);
+
+        // Act
+        await service.AddTea(teaRequest);
+
+        //Assert
+        _brandrepo.Verify(r => r.GetEntity(BRAND_ID), Times.Once);
+    }
+
+    [Fact]
+    public async Task AddTea_ValidTeaRequestButBrandNotFound_CallsTeaRepositoryAddEntityNever()
+    {
+        //Arrange
+        var service = CreateService();
+
+        const string TEA_NAME = "tea";
+        Guid BRAND_ID = Guid.NewGuid();
+
+        TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, BrandId = BRAND_ID };
+        Brand? brandFromRepoGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.AddTea(teaRequest));
+
+        // Assert
+        _tearepo.Verify(r => r.AddEntity(It.IsAny<Tea>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AddTea_NullTeaRequest_CallsRepositoriesNever()
+    {
+        // Arrange
+        var service = CreateService();
+        TeaRequest? nullTeaRequest = null;
+
+        // Act
+        await Record.ExceptionAsync(() => service.AddTea(nullTeaRequest));
+
+        // Assert
+        _brandrepo.Verify(r => r.GetEntity(It.IsAny<Guid?>()), Times.Never);
+        _tearepo.Verify(r => r.AddEntity(It.IsAny<Tea>()), Times.Never);
+    }
+
+    #endregion
+
+
 }
