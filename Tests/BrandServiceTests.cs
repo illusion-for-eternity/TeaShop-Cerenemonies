@@ -354,4 +354,96 @@ public class BrandServiceTests
     }
 
     #endregion
+
+    #region GetBrandTeas
+
+    [Fact]
+    public async Task GetBrandTeas_BrandIdDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand? brandFromGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.GetBrandTeas(BRAND_ID));
+    }
+
+    [Fact]
+    public async Task GetBrandTeas_BrandWithEmptyTeasList_ReturnsEmptyList()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand brandFromGet = new Brand() { BrandId = BRAND_ID, Teas = new List<Tea>() };
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromGet);
+
+        // Act
+        var actualTeas = await service.GetBrandTeas(BRAND_ID);
+
+        // Assert
+        Assert.Empty(actualTeas!);
+    }
+
+    [Fact]
+    public async Task GetBrandTeas_BrandWithNullTeasList_ReturnsEmptyList()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand brandFromGet = new Brand() { BrandId = BRAND_ID, Teas = null };
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromGet);
+
+        // Act
+        var actualTeas = await service.GetBrandTeas(BRAND_ID);
+
+        // Assert
+        Assert.Empty(actualTeas!);
+    }
+
+    [Fact]
+    public async Task GetBrandTeas_BrandWithTeas_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Brand brandFromGet = new Brand()
+        {
+            BrandId = BRAND_ID,
+            Teas = new List<Tea>() { new Tea() { TeaId = TEA_ID } }
+        };
+        List<TeaResponse> expectedTeas = new List<TeaResponse>() { new TeaResponse() { TeaId = TEA_ID } };
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromGet);
+
+        // Act
+        var actualTeas = await service.GetBrandTeas(BRAND_ID);
+
+        // Assert
+        Assert.Equivalent(expectedTeas, actualTeas, strict: true);
+    }
+
+    [Fact]
+    public async Task GetBrandTeas_CallsRepositoryGetEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        Brand brandFromGet = new Brand();
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromGet);
+
+        // Act
+        await service.GetBrandTeas(BRAND_ID);
+
+        // Assert
+        _brandrepo.Verify(g => g.GetEntity(BRAND_ID), Times.Once);
+    }
+
+    #endregion
 }
