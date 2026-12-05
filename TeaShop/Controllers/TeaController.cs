@@ -15,15 +15,12 @@ namespace TeaShop.Controllers
     {
         private readonly ITeaService _teaService;
 
-        private readonly IMapper _mapper;
-
         private readonly IBrandService _brandService;
 
-        public TeaController(ITeaService teaService, IBrandService brandService, IMapper mapper)
+        public TeaController(ITeaService teaService, IBrandService brandService)
         {
             _teaService = teaService;
             _brandService = brandService;
-            _mapper = mapper;
         }
 
         [Route("/")]
@@ -71,7 +68,7 @@ namespace TeaShop.Controllers
             List<BrandResponse> brands = await _brandService.GetAllBrands();
             ViewData["brandsList"] = brands;
             ViewData["TeaId"] = guid;
-            TeaRequest teaRequest = _mapper.Map<TeaRequest>(teaResponse);
+            TeaRequest teaRequest = teaResponse.ToTeaRequest();
             return View(teaRequest);
         }
 

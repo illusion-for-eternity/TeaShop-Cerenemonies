@@ -34,13 +34,6 @@ builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericReposito
             .AddScoped<IBrandRepository, BrandRepository>()
             .AddScoped<ICartRepository, CartRepository>();
 
-builder.Services.AddAutoMapper(
-    cfg => { },
-    typeof(TeaProfile),
-    typeof(BrandProfile),
-    typeof(CartDTOProfile),
-    typeof(CartItemDTOProfile)
-);
 
 builder.Services.AddDbContext<DataModelContext>(options =>
 {
