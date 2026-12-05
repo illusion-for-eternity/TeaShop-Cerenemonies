@@ -446,4 +446,132 @@ public class BrandServiceTests
     }
 
     #endregion
+
+    #region UpdateBrandAsync
+
+    [Fact]
+    public async Task UpdateBrandAsync_ValidBrandRequest_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        BrandRequest brandRequestToUpdate = new BrandRequest()
+        {
+            BrandId = BRAND_ID,
+            Name = "NewBrand",
+            Country = "Japan",
+            Founded = new DateOnly(2010, 1, 1)
+        };
+        Brand brandFromRepoGet = new Brand()
+        {
+            BrandId = BRAND_ID,
+            Name = "OldBrand",
+            Country = "China",
+            Founded = new DateOnly(2000, 2, 1)
+        };
+        Brand brandFromRepoUpdate = new Brand()
+        {
+            BrandId = BRAND_ID,
+            Name = "NewBrand",
+            Country = "Japan",
+            Founded = new DateOnly(2010, 1, 1)
+        };
+        BrandResponse expectedBrand = new BrandResponse()
+        {
+            BrandId = BRAND_ID,
+            Name = "NewBrand",
+            Country = "Japan",
+            Founded = new DateOnly(2010, 1, 1)
+        };
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+        _brandrepo.Setup(u => u.UpdateEntity(It.IsAny<Brand>())).ReturnsAsync(brandFromRepoUpdate);
+
+        // Act
+        var actualBrand = await service.UpdateBrandAsync(BRAND_ID, brandRequestToUpdate);
+
+        // Assert
+        Assert.Equivalent(expectedBrand, actualBrand, strict: true);
+    }
+
+    [Fact]
+    public async Task UpdateBrandAsync_NullBrandRequest_ThrowsArgumentNullException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        BrandRequest? brandRequest = null;
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentNullException>(() => service.UpdateBrandAsync(BRAND_ID, brandRequest!));
+    }
+
+    [Fact]
+    public async Task UpdateBrandAsync_BrandIdDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        BrandRequest brandRequest = new BrandRequest();
+        Brand? brandFromRepoGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateBrandAsync(BRAND_ID, brandRequest));
+    }
+
+    [Fact]
+    public async Task UpdateBrandAsync_NullBrandRequest_CallsRepositoryNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        BrandRequest? brandRequest = null;
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateBrandAsync(BRAND_ID, brandRequest));
+
+        // Assert
+        _brandrepo.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task UpdateBrandAsync_BrandIdDoesNotExist_CallsBrandRepositoryUpdateEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        BrandRequest brandRequest = new BrandRequest();
+        Brand? brandFromRepoGet = null;
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateBrandAsync(BRAND_ID, brandRequest));
+
+        // Assert
+        _brandrepo.Verify(r => r.UpdateEntity(It.IsAny<Brand>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateBrandAsync_ValidBrandRequest_CallsBrandRepositoryUpdateEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid BRAND_ID = Guid.NewGuid();
+        BrandRequest brandRequestToUpdate = new BrandRequest() { BrandId = BRAND_ID, };
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID, };
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+        _brandrepo.Setup(u => u.UpdateEntity(It.IsAny<Brand>())).ReturnsAsync((Brand brand) => brand);
+
+        // Act
+        await service.UpdateBrandAsync(BRAND_ID, brandRequestToUpdate);
+
+        // Assert
+        _brandrepo.Verify(u => u.UpdateEntity(brandFromRepoGet), Times.Once);
+    }
+
+    #endregion
 }
