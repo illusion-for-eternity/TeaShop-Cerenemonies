@@ -1,4 +1,5 @@
-﻿using DataModel.Entities;
+﻿using System.Runtime.InteropServices;
+using DataModel.Entities;
 using Moq;
 using Repositories.Contracts;
 using ServiceContracts.DTO.Brand;
@@ -383,6 +384,306 @@ public class TeaServiceTests
 
         // Assert
         _tearepo.Verify(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID)), Times.Once);
+    }
+
+    #endregion
+
+    #region UpdateTeaAsync
+
+    [Fact]
+    public async Task UpdateTeaAsync_TeaRequestWithNonExistentBrand_DoesNotModifyTea()
+    {
+        // Arrange
+        var service = CreateService();
+
+        Guid NEW_BRAND_ID = Guid.NewGuid();
+        Guid OLD_BRAND_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+
+        Brand? brandFromRepoGet = null;
+
+        TeaRequest teaRequestToUpdate = new TeaRequest()
+        {
+            TeaId = TEA_ID,
+            Name = "NewTea",
+            BrandId = NEW_BRAND_ID,
+            Type = "White",
+            Origin = "Sri Lanka",
+            SizeInGrams = 50,
+            HealthBenefit = "Sleep",
+            Ingridients = "Pure Chinese white tea",
+            Price = 1.9m
+        };
+
+        Tea teaFromRepoGet = new Tea()
+        {
+            TeaId = TEA_ID,
+            Name = "Tea",
+            BrandId = OLD_BRAND_ID,
+            Type = "Green",
+            Origin = "China",
+            SizeInGrams = 150,
+            HealthBenefit = "Relaxation",
+            Ingridients = "Green tea, Jasmine flowers",
+            Price = 3.2m
+        };
+
+        Tea expectedTea = new Tea()
+        {
+            TeaId = TEA_ID,
+            Name = "Tea",
+            BrandId = OLD_BRAND_ID,
+            Type = "Green",
+            Origin = "China",
+            SizeInGrams = 150,
+            HealthBenefit = "Relaxation",
+            Ingridients = "Green tea, Jasmine flowers",
+            Price = 3.2m
+        };
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == NEW_BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateTeaAsync(TEA_ID, teaRequestToUpdate));
+
+        // Assert
+        Assert.Equivalent(expectedTea, teaFromRepoGet, strict: true);
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_TeaRequestWithNonExistentBrand_CallsTeaRepositoryUpdateNever()
+    {
+        // Arrange
+        var service = CreateService();
+
+        Guid NEW_BRAND_ID = Guid.NewGuid();
+        Guid OLD_BRAND_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+
+        Brand? brandFromRepoGet = null;
+
+        TeaRequest teaRequestToUpdate = new TeaRequest()
+        {
+            TeaId = TEA_ID,
+            Name = "NewTea",
+            BrandId = NEW_BRAND_ID,
+        };
+
+        Tea teaFromRepoGet = new Tea()
+        {
+            TeaId = TEA_ID,
+            Name = "Tea",
+            BrandId = OLD_BRAND_ID,
+        };
+
+        Tea expectedTea = new Tea()
+        {
+            TeaId = TEA_ID,
+            Name = "Tea",
+            BrandId = OLD_BRAND_ID,
+        };
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == NEW_BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateTeaAsync(TEA_ID, teaRequestToUpdate));
+
+        // Assert
+        _tearepo.Verify(r => r.UpdateEntity(It.IsAny<Tea>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_ValidTeaRequest_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+
+        Guid NEW_BRAND_ID = Guid.NewGuid();
+        Guid OLD_BRAND_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+
+        Brand brandFromRepoGet = new Brand() { BrandId = NEW_BRAND_ID, Name = "NewdBrand" };
+        BrandResponse brandResponse = new BrandResponse() { BrandId = NEW_BRAND_ID, Name = brandFromRepoGet.Name };
+        TeaRequest teaRequestToUpdate = new TeaRequest()
+        {
+            TeaId = TEA_ID,
+            Name = "NewTea",
+            BrandId = NEW_BRAND_ID,
+            Type = "White",
+            Origin = "Sri Lanka",
+            SizeInGrams = 50,
+            HealthBenefit = "Sleep",
+            Ingridients = "Pure Chinese white tea",
+            Price = 1.9m
+        };
+
+        Tea teaFromGet = new Tea()
+        {
+            TeaId = TEA_ID,
+            Name = "Tea",
+            BrandId = OLD_BRAND_ID,
+            Brand = new Brand() { BrandId = OLD_BRAND_ID },
+            Type = "Green",
+            Origin = "China",
+            SizeInGrams = 150,
+            HealthBenefit = "Relaxation",
+            Ingridients = "Green tea, Jasmine flowers",
+            Price = 3.2m
+        };
+
+        TeaResponse expectedTea = new TeaResponse()
+        {
+            TeaId = TEA_ID,
+            Name = "NewTea",
+            Brand = brandResponse,
+            Type = "White",
+            Origin = "Sri Lanka",
+            SizeInGrams = 50,
+            HealthBenefit = "Sleep",
+            Ingridients = "Pure Chinese white tea",
+            Price = 1.9m
+        };
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromGet);
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == NEW_BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+        _tearepo.Setup(u => u.UpdateEntity(It.IsAny<Tea>())).ReturnsAsync(teaFromGet);
+
+        // Act
+        var actualTea = await service.UpdateTeaAsync(TEA_ID, teaRequestToUpdate);
+
+        // Assert
+        Assert.Equivalent(expectedTea, actualTea, strict: true);
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_NullTeaRequest_ThrowsArgumentNullException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        TeaRequest? teaRequest = null;
+        Tea? teaFromRepoGet = null;
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentNullException>(() => service.UpdateTeaAsync(TEA_ID, teaRequest));
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_TeaIdDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        TeaRequest teaRequest = new TeaRequest();
+        Tea? teaFromRepoGet = null;
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateTeaAsync(TEA_ID, teaRequest));
+    }
+
+
+    [Fact]
+    public async Task UpdateTeaAsync_NullTeaRequest_CallsRepositoriesNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        TeaRequest? teaRequest = null;
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateTeaAsync(TEA_ID, teaRequest));
+
+        // Assert
+        _tearepo.VerifyNoOtherCalls();
+        _brandrepo.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_TeaIdDoesNotExist_CallsTeaRepositoryUpdateEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        TeaRequest teaRequest = new TeaRequest();
+        Tea? teaFromRepoGet = null;
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateTeaAsync(TEA_ID, teaRequest));
+
+        // Assert
+        _tearepo.Verify(r => r.UpdateEntity(It.IsAny<Tea>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_TeaIdDoesNotExist_CallsBrandRepositoryGetEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        TeaRequest teaRequest = new TeaRequest();
+        Tea? teaFromRepoGet = null;
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateTeaAsync(TEA_ID, teaRequest));
+
+        // Assert
+        _brandrepo.Verify(r => r.GetEntity(It.IsAny<Guid?>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_ValidTeaRequest_CallsTeaRepositoryUpdateEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+
+        Guid TEA_ID = Guid.NewGuid();
+        Guid BRAND_ID = Guid.NewGuid();
+
+        TeaRequest teaRequestToUpdate = new TeaRequest() { TeaId = TEA_ID, Name = "NewTea", BrandId = BRAND_ID };
+        Tea teaFromRepoGet = new Tea() { TeaId = TEA_ID, Name = "OldTea" };
+        Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID };
+
+        _tearepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(teaFromRepoGet);
+
+        _brandrepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(brandFromRepoGet);
+
+        _tearepo.Setup(u => u.UpdateEntity(It.IsAny<Tea>())).ReturnsAsync((Tea tea) => tea);
+
+        // Act
+        await service.UpdateTeaAsync(TEA_ID, teaRequestToUpdate);
+
+        // Assert
+        _tearepo.Verify(u => u.UpdateEntity(teaFromRepoGet), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateTeaAsync_TeaRequestWithNonExistentBrand_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        Guid BRAND_ID = Guid.NewGuid();
+        TeaRequest teaRequest = new TeaRequest() { TeaId = TEA_ID, BrandId = BRAND_ID };
+
+        Tea teaFromRepoGet = new Tea() { TeaId = TEA_ID };
+        Brand? brandFromRepoGet = null;
+
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromRepoGet);
+        _brandrepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == BRAND_ID))).ReturnsAsync(brandFromRepoGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateTeaAsync(TEA_ID, teaRequest));
     }
 
     #endregion
