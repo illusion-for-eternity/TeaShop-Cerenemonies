@@ -36,18 +36,17 @@ public class TeaServiceTests
         var service = CreateService();
 
         const string TEA_NAME = "tea";
-        const string TEA_TYPE = "White";
         const string BRAND_NAME = "BestTea";
         Guid BRAND_ID = Guid.NewGuid();
 
-        TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, Type = TEA_TYPE, BrandId = BRAND_ID };
+        TeaRequest teaRequest = new TeaRequest() { Name = TEA_NAME, BrandId = BRAND_ID };
         Brand brandFromRepoGet = new Brand() { BrandId = BRAND_ID, Name = BRAND_NAME };
         BrandResponse brandResponse = new BrandResponse() { BrandId = BRAND_ID, Name = BRAND_NAME };
-        TeaResponse expectedteaResponse = new TeaResponse() { Name = TEA_NAME, Type = TEA_TYPE, Brand = brandResponse };
-        Tea tea = new Tea() { Name = TEA_NAME, Type = TEA_TYPE };
+        TeaResponse expectedteaResponse = new TeaResponse() { Name = TEA_NAME, Brand = brandResponse };
+        Tea teaFromRepoAdd = new Tea() { Name = TEA_NAME, Brand = brandFromRepoGet, BrandId = BRAND_ID };
 
         _brandrepo.Setup(g => g.GetEntity(It.Is<Guid>(b => b == teaRequest.BrandId))).ReturnsAsync(brandFromRepoGet);
-        _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t == tea))).ReturnsAsync(tea);
+        _tearepo.Setup(a => a.AddEntity(It.Is<Tea>(t => t.Name == TEA_NAME && t.BrandId == BRAND_ID))).ReturnsAsync(teaFromRepoAdd);
 
         // Act
         var actualTeaResponce = await service.AddTea(teaRequest);
