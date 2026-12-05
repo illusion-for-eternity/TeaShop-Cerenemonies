@@ -15,8 +15,7 @@ namespace Services
             _brandRepository = brandRepository;
         }
 
-        public async Task<BrandResponse> AddBrand(
-            BrandRequest? brandRequest)
+        public async Task<BrandResponse> AddBrand(BrandRequest? brandRequest)
         {
             if (brandRequest == null)
             {
@@ -26,9 +25,9 @@ namespace Services
             Brand brand = brandRequest.ToBrand();
             brand.BrandId = Guid.NewGuid();
 
-            await _brandRepository.AddEntity(brand);
+            Brand addedBrand = await _brandRepository.AddEntity(brand);
 
-            return brand.ToBrandResponse();
+            return addedBrand.ToBrandResponse();
         }
 
         public async Task<bool> DeleteBrand(Guid guid)
@@ -49,9 +48,7 @@ namespace Services
         {
             var brands = await _brandRepository.GetAllEntities();
 
-            return brands
-                .Select(brand => brand.ToBrandResponse())
-                .ToList();
+            return brands.Select(brand => brand.ToBrandResponse()).ToList();
         }
 
         public async Task<BrandResponse?> GetBrandByIdAsync(Guid guid)
@@ -75,13 +72,10 @@ namespace Services
                 throw new ArgumentNullException(nameof(brand));
             }
 
-            return brand.Teas?
-                .Select(tea => tea.ToTeaResponse())
-                .ToList() ?? new List<TeaResponse>();
+            return brand.Teas?.Select(tea => tea.ToTeaResponse()).ToList() ?? new List<TeaResponse>();
         }
 
-        public async Task<BrandResponse> UpdateBrandAsync(
-            Guid guid, BrandRequest brandRequest)
+        public async Task<BrandResponse> UpdateBrandAsync(Guid guid, BrandRequest brandRequest)
         {
             Brand? brand = await _brandRepository.GetEntity(guid);
 
