@@ -26,12 +26,12 @@ namespace Services
 
             Brand? brand = await _brandRepository.GetEntity(teaRequest.BrandId);
 
-            Tea tea = teaRequest.ToTea();
-
             if (brand == null)
             {
-                throw new ArgumentException("Brand is not found");
+                throw new ArgumentException("Brand is not found", nameof(teaRequest.BrandId));
             }
+
+            Tea tea = teaRequest.ToTea();
 
             tea.Brand = brand;
             tea.BrandId = brand.BrandId;
