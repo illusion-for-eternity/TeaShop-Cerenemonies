@@ -28,15 +28,17 @@ namespace Services
 
             Tea tea = teaRequest.ToTea();
 
-            if (brand != null)
+            if (brand == null)
             {
-                tea.Brand = brand;
-                tea.BrandId = brand.BrandId;
+                throw new ArgumentException("Brand is not found");
             }
 
-            await _teaRepository.AddEntity(tea);
+            tea.Brand = brand;
+            tea.BrandId = brand.BrandId;
 
-            return tea.ToTeaResponse();
+            Tea teaFromAdd = await _teaRepository.AddEntity(tea);
+
+            return teaFromAdd.ToTeaResponse();
         }
 
         public async Task<bool> DeleteTea(Guid guid)
