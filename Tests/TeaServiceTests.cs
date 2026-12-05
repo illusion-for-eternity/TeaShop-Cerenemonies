@@ -329,4 +329,61 @@ public class TeaServiceTests
     }
 
     #endregion
+
+    #region GetTeaByIdAsync
+
+    [Fact]
+    public async Task GetTeaByIdAsync_TeaIdExists_ReturnsExpectedresult()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        const string TEA_NAME = "tea";
+        Tea teaFromGet = new Tea() { TeaId = TEA_ID, Name = TEA_NAME };
+        TeaResponse expectedTeaResponse = new TeaResponse() { TeaId = TEA_ID, Name = TEA_NAME };
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromGet);
+
+        // Act
+
+        var actualTeaList = await service.GetTeaByIdAsync(TEA_ID);
+
+        // Assert
+        Assert.Equivalent(expectedTeaResponse, actualTeaList, strict: true);
+    }
+
+    [Fact]
+    public async Task GetTeaByIdAsync_TeaIdDoesNotExist_ReturnsNull()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        Tea? teaFromGet = null;
+        _tearepo.Setup(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID))).ReturnsAsync(teaFromGet);
+
+        // Act
+
+        var actual = await service.GetTeaByIdAsync(TEA_ID);
+
+        // Assert
+        Assert.Null(actual);
+    }
+
+    [Fact]
+    public async Task GetTeaByIdAsync_CallsRepositoryGetEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid TEA_ID = Guid.NewGuid();
+        Tea? teaFromGet = new Tea();
+        _tearepo.Setup(g => g.GetEntity(It.IsAny<Guid?>())).ReturnsAsync(teaFromGet);
+
+        // Act
+
+        await service.GetTeaByIdAsync(TEA_ID);
+
+        // Assert
+        _tearepo.Verify(g => g.GetEntity(It.Is<Guid?>(id => id == TEA_ID)), Times.Once);
+    }
+
+    #endregion
 }
