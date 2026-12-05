@@ -251,4 +251,82 @@ public class TeaServiceTests
     }
 
     #endregion
+
+    #region GetAllTeas
+
+    [Fact]
+    public async Task GetAllTeas_EmptyTeasList_ReturnsEmptyList()
+    {
+        // Arrange
+        var service = CreateService();
+        List<Tea> teaListFromGetAll = new List<Tea>();
+
+        _tearepo.Setup(g => g.GetAllEntities()).ReturnsAsync(teaListFromGetAll.AsQueryable());
+
+        // Act
+
+        var actualTeaList = await service.GetAllTeas();
+
+        // Assert
+        Assert.Empty(actualTeaList);
+    }
+
+    [Fact]
+    public async Task GetAllTeas_TeasListWithTeas_ReturnsExpectedCount()
+    {
+        // Arrange
+        var service = CreateService();
+        List<Tea> teaListFromGetAll = new List<Tea>()
+        {
+            new Tea(){ Name="tea-1"},
+            new Tea(){ Name="tea-2"}
+        };
+        const int EXPECTED_LIST_COUNT = 2;
+
+        _tearepo.Setup(g => g.GetAllEntities()).ReturnsAsync(teaListFromGetAll.AsQueryable());
+
+        // Act
+
+        var actualTeaList = await service.GetAllTeas();
+
+        // Assert
+        Assert.Equal(EXPECTED_LIST_COUNT, actualTeaList.Count);
+    }
+
+    [Fact]
+    public async Task GetAllTeas_TeasListWithTeas_ReturnsExpectedresult()
+    {
+        // Arrange
+        var service = CreateService();
+        const string TEA_NAME = "tea-1";
+        List<Tea> teaListFromGetAll = new List<Tea>() { new Tea() { Name = TEA_NAME } };
+        List<TeaResponse> expectedTeaList = new List<TeaResponse>() { new TeaResponse() { Name = TEA_NAME } };
+
+        _tearepo.Setup(g => g.GetAllEntities()).ReturnsAsync(teaListFromGetAll.AsQueryable());
+
+        // Act
+
+        var actualTeaList = await service.GetAllTeas();
+
+        // Assert
+        Assert.Equivalent(expectedTeaList, actualTeaList, strict: true);
+    }
+
+    [Fact]
+    public async Task GetAllTeas_CallsRepositoryGetAllOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        List<Tea> teaListFromGetAll = new List<Tea>();
+        _tearepo.Setup(g => g.GetAllEntities()).ReturnsAsync(teaListFromGetAll.AsQueryable());
+
+        // Act
+
+        await service.GetAllTeas();
+
+        // Assert
+        _tearepo.Verify(g => g.GetAllEntities(), Times.Exactly(1));
+    }
+
+    #endregion
 }
