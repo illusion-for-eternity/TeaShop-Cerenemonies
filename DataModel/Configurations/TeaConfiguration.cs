@@ -10,13 +10,13 @@ namespace DataModel.Configurations
         {
             builder.HasKey(t => t.TeaId);
 
-            builder.Property(p => p.Name).IsRequired().HasMaxLength(25);
-            builder.Property(p => p.Type).IsRequired().HasMaxLength(10);
-            builder.Property(p => p.Origin).IsRequired().HasMaxLength(40);
-            builder.Property(p => p.SizeInGrams).IsRequired();
-            builder.Property(p => p.HealthBenefit).HasMaxLength(30);
-            builder.Property(p => p.Ingridients).HasMaxLength(40);
-            builder.Property(p => p.Price).IsRequired().HasPrecision(18, 2);
+            builder.Property(t => t.Name).IsRequired().HasMaxLength(100);
+            builder.Property(t => t.Type).IsRequired().HasMaxLength(10);
+            builder.Property(t => t.Origin).IsRequired().HasMaxLength(100);
+            builder.Property(t => t.SizeInGrams).IsRequired();
+            builder.Property(t => t.HealthBenefit).HasMaxLength(100);
+            builder.Property(t => t.Ingridients).HasMaxLength(100);
+            builder.Property(t => t.Price).IsRequired().HasPrecision(18, 2);
 
             builder.HasOne(t => t.Brand).WithMany(b => b.Teas).HasForeignKey(t => t.BrandId).IsRequired(true); ;
         }
