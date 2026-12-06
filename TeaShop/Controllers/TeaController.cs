@@ -36,6 +36,11 @@ namespace TeaShop.Controllers
         public async Task<IActionResult> GetById(Guid guid)
         {
             TeaResponse? teaResponse = await _teaService.GetTeaByIdAsync(guid);
+            if (teaResponse == null)
+            {
+                return NotFound();
+            }
+
             return View("Details", teaResponse);
         }
 
