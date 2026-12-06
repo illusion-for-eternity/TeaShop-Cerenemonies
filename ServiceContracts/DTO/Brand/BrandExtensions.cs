@@ -16,8 +16,7 @@ namespace ServiceContracts.DTO.Brand
             };
         }
 
-        public static BrandResponse ToBrandResponse(
-            this BrandEntity brand, bool includeTeas = false)
+        public static BrandResponse ToBrandResponse(this BrandEntity brand, bool includeTeas = false)
         {
             return new BrandResponse
             {
@@ -26,11 +25,7 @@ namespace ServiceContracts.DTO.Brand
                 Country = brand.Country,
                 Founded = brand.Founded,
 
-                Teas = includeTeas
-                    ? brand.Teas?
-                        .Select(tea => tea.ToTeaResponse())
-                        .ToList()
-                    : null
+                Teas = includeTeas ? brand.Teas?.Select(tea => tea.ToTeaResponse()).ToList() : null
             };
         }
     }
