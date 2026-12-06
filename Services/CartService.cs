@@ -11,16 +11,13 @@ namespace Services
 
         private readonly ITeaRepository _teaRepository;
 
-        public CartService(
-            ICartRepository cartRepository,
-            ITeaRepository teaRepository)
+        public CartService(ICartRepository cartRepository, ITeaRepository teaRepository)
         {
             _cartRepository = cartRepository;
             _teaRepository = teaRepository;
         }
 
-        public async Task<CartItemDTO> AddItemToCart(
-            Guid userId, Guid teaId)
+        public async Task<CartItemDTO> AddItemToCart(Guid userId, Guid teaId)
         {
             Cart? cart = await _cartRepository.GetCartByUserId(userId);
 
@@ -29,13 +26,11 @@ namespace Services
                 throw new ArgumentException("Cart is not found");
             }
 
-            CartItem? cartItem = cart.Items
-                .FirstOrDefault(item => item.TeaId == teaId);
+            CartItem? cartItem = cart.Items.FirstOrDefault(item => item.TeaId == teaId);
 
             if (cartItem != null)
             {
                 cartItem.Quantity++;
-
                 await _cartRepository.UpdateEntity(cart);
 
                 return cartItem.ToCartItemDTO();
@@ -68,8 +63,7 @@ namespace Services
 
         public async Task<CartDTO> CreateCart(Guid userId)
         {
-            Cart? cartFromGet = await _cartRepository
-                .GetCartByUserId(userId);
+            Cart? cartFromGet = await _cartRepository.GetCartByUserId(userId);
 
             if (cartFromGet != null)
             {
@@ -87,8 +81,7 @@ namespace Services
             return cartFromAdd.ToCartDTO();
         }
 
-        public async Task<bool> DeleteItemFromCart(
-            Guid userId, Guid teaId)
+        public async Task<bool> DeleteItemFromCart(Guid userId, Guid teaId)
         {
             Cart? cart = await _cartRepository.GetCartByUserId(userId);
 
@@ -103,7 +96,6 @@ namespace Services
             if (cartItem != null)
             {
                 cart.Items.Remove(cartItem);
-
                 await _cartRepository.UpdateEntity(cart);
 
                 return true;
@@ -124,8 +116,7 @@ namespace Services
             return cart.ToCartDTO();
         }
 
-        public async Task<CartItemDTO> UpdateItemQuantity(
-            Guid userId, Guid teaId, int quantity)
+        public async Task<CartItemDTO> UpdateItemQuantity(Guid userId, Guid teaId, int quantity)
         {
             Cart? cart = await _cartRepository.GetCartByUserId(userId);
 
@@ -134,8 +125,7 @@ namespace Services
                 throw new ArgumentException("Cart is not found");
             }
 
-            CartItem? cartItem = cart.Items
-                .FirstOrDefault(item => item.TeaId == teaId);
+            CartItem? cartItem = cart.Items.FirstOrDefault(item => item.TeaId == teaId);
 
             if (cartItem != null)
             {
@@ -144,9 +134,7 @@ namespace Services
 
             await _cartRepository.UpdateEntity(cart);
 
-            return cartItem == null
-                ? null!
-                : cartItem.ToCartItemDTO();
+            return cartItem == null ? null : cartItem.ToCartItemDTO();
         }
 
         public async Task ClearCart(Guid userId)
@@ -157,7 +145,6 @@ namespace Services
             {
                 throw new ArgumentException("Cart is not found");
             }
-
             cart.Items.Clear();
 
             await _cartRepository.SaveChangesAsync();
