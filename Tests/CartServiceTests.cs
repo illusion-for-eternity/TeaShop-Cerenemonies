@@ -574,4 +574,164 @@ public class CartServiceTests
     }
 
     #endregion
+
+    #region UpdateItemQuantity
+
+    [Fact]
+    public async Task UpdateItemQuantity_CartDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        const int QUANTITY = 1;
+        Cart? cartFromGet = null;
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateItemQuantity(USER_ID, TEA_ID, QUANTITY));
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_PositiveQuantity_ReturnsExpectedItemQuantity()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        const int QUANTITY_TO_ADD = 1;
+        CartItem cartItem = new CartItem() { TeaId = TEA_ID, Quantity = 2 };
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() { cartItem } };
+        const int EXPECTED_QUANTITY = 3;
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(u => u.UpdateEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.UpdateItemQuantity(USER_ID, TEA_ID, QUANTITY_TO_ADD);
+
+        // Assert
+        Assert.Equal(EXPECTED_QUANTITY, cartItem.Quantity);
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_NegativeQuantity_ReturnsExpectedItemQuantity()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        const int QUANTITY_TO_SUBTRACT = -1;
+        CartItem cartItem = new CartItem() { TeaId = TEA_ID, Quantity = 2 };
+        const int EXPECTED_QUANTITY = 1;
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() { cartItem } };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(u => u.UpdateEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.UpdateItemQuantity(USER_ID, TEA_ID, QUANTITY_TO_SUBTRACT);
+
+        // Assert
+        Assert.Equal(EXPECTED_QUANTITY, cartItem.Quantity);
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_ValidQuantity_CallsCartRepositoryUpdateEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        const int QUANTITY_TO_ADD = 1;
+        Cart cartFromGet = new Cart()
+        {
+            Items = new List<CartItem>() { new CartItem() { TeaId = TEA_ID, Quantity = 1 } }
+        };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(u => u.UpdateEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.UpdateItemQuantity(USER_ID, TEA_ID, QUANTITY_TO_ADD);
+
+        // Assert
+        _cartrepo.Verify(r => r.UpdateEntity(It.IsAny<Cart>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_CartItemDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateItemQuantity(USER_ID, TEA_ID, 1));
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_CartItemDoesNotExist_CallsCartRepositoryUpdateEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateItemQuantity(USER_ID, TEA_ID, 1));
+
+        // Assert
+        _cartrepo.Verify(r => r.UpdateEntity(It.IsAny<Cart>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_ResultingQuantityLessThanOne_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        const int QUANTITY_TO_SUBTRACT = -1;
+        Cart cartFromGet = new Cart()
+        {
+            Items = new List<CartItem>() { new CartItem() { TeaId = TEA_ID, Quantity = 1 } }
+        };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.UpdateItemQuantity(USER_ID, TEA_ID, QUANTITY_TO_SUBTRACT));
+    }
+
+    [Fact]
+    public async Task UpdateItemQuantity_ResultingQuantityLessThanOne_DoesNotModifyCartItem()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        const int QUANTITY_TO_SUBTRACT = -1;
+        CartItem cartItem = new CartItem() { TeaId = TEA_ID, Quantity = 1 };
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() { cartItem } };
+        const int EXPECTED_QUANTITY = 1;
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.UpdateItemQuantity(USER_ID, TEA_ID, QUANTITY_TO_SUBTRACT));
+
+        // Assert
+        Assert.Equal(EXPECTED_QUANTITY, cartItem.Quantity);
+    }
+
+    #endregion
 }
