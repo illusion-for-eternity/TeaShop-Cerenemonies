@@ -737,4 +737,73 @@ public class CartServiceTests
     }
 
     #endregion
+
+    #region ClearCart
+
+    [Fact]
+    public async Task ClearCart_CartDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.ClearCart(USER_ID));
+    }
+
+    [Fact]
+    public async Task ClearCart_CartWithItems_RemovesAllCartItems()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() { new CartItem() } };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.ClearCart(USER_ID);
+
+        // Assert
+        Assert.Empty(cartFromGet.Items);
+    }
+
+    [Fact]
+    public async Task ClearCart_CartExists_CallsCartRepositorySaveChangesAsyncOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() { new CartItem() } };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.ClearCart(USER_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.SaveChangesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task ClearCart_CartDoesNotExist_CallsCartRepositorySaveChangesAsyncNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+
+        _cartrepo.Setup(g => g.GetCartByUserId(It.Is<Guid>(id => id == USER_ID))).ReturnsAsync(cartFromGet);
+
+        // Act
+        await Record.ExceptionAsync(() => service.ClearCart(USER_ID));
+
+        // Assert
+        _cartrepo.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    #endregion
 }
