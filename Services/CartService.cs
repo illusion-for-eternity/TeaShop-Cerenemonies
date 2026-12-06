@@ -36,6 +36,13 @@ namespace Services
                 return cartItem.ToCartItemDTO();
             }
 
+            Tea? tea = await _teaRepository.GetEntity(teaId);
+
+            if (tea == null)
+            {
+                throw new ArgumentException("Tea is not found");
+            }
+
             CartItem newCartItem = new CartItem
             {
                 CartItemId = Guid.NewGuid(),
@@ -47,14 +54,6 @@ namespace Services
             await _cartRepository.AddCartItem(newCartItem);
 
             CartItemDTO cartItemDTO = newCartItem.ToCartItemDTO();
-
-            Tea? tea = await _teaRepository.GetEntity(teaId);
-
-            if (tea == null)
-            {
-                throw new ArgumentException("Tea is not found");
-            }
-
             cartItemDTO.TeaName = tea.Name;
             cartItemDTO.TeaPrice = tea.Price;
 
