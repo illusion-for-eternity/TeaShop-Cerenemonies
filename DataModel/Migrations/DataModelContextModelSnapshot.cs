@@ -57,7 +57,8 @@ namespace DataModel.Migrations
 
                     b.HasKey("CartId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Carts");
                 });
@@ -79,9 +80,10 @@ namespace DataModel.Migrations
 
                     b.HasKey("CartItemId");
 
-                    b.HasIndex("CartId");
-
                     b.HasIndex("TeaId");
+
+                    b.HasIndex("CartId", "TeaId")
+                        .IsUnique();
 
                     b.ToTable("CartItems");
                 });
@@ -92,7 +94,7 @@ namespace DataModel.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("BrandId")
+                    b.Property<Guid>("BrandId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("HealthBenefit")
@@ -114,6 +116,7 @@ namespace DataModel.Migrations
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("SizeInGrams")
@@ -334,8 +337,8 @@ namespace DataModel.Migrations
             modelBuilder.Entity("DataModel.Entities.Cart", b =>
                 {
                     b.HasOne("DataModel.IdentityEntities.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .WithOne()
+                        .HasForeignKey("DataModel.Entities.Cart", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -365,7 +368,9 @@ namespace DataModel.Migrations
                 {
                     b.HasOne("DataModel.Entities.Brand", "Brand")
                         .WithMany("Teas")
-                        .HasForeignKey("BrandId");
+                        .HasForeignKey("BrandId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Brand");
                 });
