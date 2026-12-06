@@ -697,7 +697,7 @@ public class CartServiceTests
     }
 
     [Fact]
-    public async Task UpdateItemQuantity_ResultingQuantityLessThanOne_ThrowsArgumentException()
+    public async Task UpdateItemQuantity_ResultingQuantityLessThanOne_ThrowsArgumentOutOfRangeException()
     {
         // Arrange
         var service = CreateService();
