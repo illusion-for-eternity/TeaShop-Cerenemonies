@@ -387,4 +387,131 @@ public class CartServiceTests
     }
 
     #endregion
+
+    #region DeleteItemFromCart
+
+    [Fact]
+    public async Task DeleteItemFromCart_CartDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.DeleteItemFromCart(USER_ID, TEA_ID));
+    }
+
+    [Fact]
+    public async Task DeleteItemFromCart_CartItemExists_ReturnTrue()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart()
+        {
+            Items = new List<CartItem>() { new CartItem() { TeaId = TEA_ID } }
+        };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(u => u.UpdateEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromGet);
+
+        // Act
+        var actual = await service.DeleteItemFromCart(USER_ID, TEA_ID);
+
+        // Assert
+        Assert.True(actual);
+    }
+
+    [Fact]
+    public async Task DeleteItemFromCart_CartItemDoesNotExist_ReturnFalse()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        var actual = await service.DeleteItemFromCart(USER_ID, TEA_ID);
+
+        // Assert
+        Assert.False(actual);
+    }
+
+    [Fact]
+    public async Task DeleteItemFromCart_CartItemExists_RemovesExpectedCartItem()
+    {
+        // Arrange
+        var service = CreateService();
+
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Guid ANOTHER_TEA_ID = Guid.NewGuid();
+        CartItem cartItemToDelete = new CartItem() { TeaId = TEA_ID, };
+        CartItem anotherCartItem = new CartItem() { TeaId = ANOTHER_TEA_ID };
+        Cart cartFromGet = new Cart()
+        {
+            Items = new List<CartItem>() { anotherCartItem, cartItemToDelete }
+        };
+        List<CartItem> expectedItems = new List<CartItem>() { new CartItem() { TeaId = ANOTHER_TEA_ID } };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(u => u.UpdateEntity(It.Is<Cart>(c =>
+        c.Items.FirstOrDefault(i => i.TeaId == TEA_ID) == null))).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.DeleteItemFromCart(USER_ID, TEA_ID);
+
+        // Assert
+        Assert.Equivalent(expectedItems, cartFromGet.Items, strict: true);
+    }
+
+    [Fact]
+    public async Task DeleteItemFromCart_CartItemExists_CallsCartRepositoryUpdateEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart()
+        {
+            Items = new List<CartItem>() { new CartItem() { TeaId = TEA_ID } }
+        };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(u => u.UpdateEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.DeleteItemFromCart(USER_ID, TEA_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.UpdateEntity(It.IsAny<Cart>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteItemFromCart_CartItemDoesNotExist_CallsCartRepositoryUpdateEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid TEA_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { Items = new List<CartItem>() };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.DeleteItemFromCart(USER_ID, TEA_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.UpdateEntity(It.IsAny<Cart>()), Times.Never);
+    }
+
+    #endregion
 }
