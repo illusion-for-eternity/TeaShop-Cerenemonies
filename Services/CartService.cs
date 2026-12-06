@@ -89,8 +89,7 @@ namespace Services
                 throw new ArgumentException("Cart is not found");
             }
 
-            CartItem? cartItem = cart.Items
-                .FirstOrDefault(item => item.TeaId == teaId);
+            CartItem? cartItem = cart.Items.FirstOrDefault(item => item.TeaId == teaId);
 
             if (cartItem != null)
             {
@@ -126,14 +125,22 @@ namespace Services
 
             CartItem? cartItem = cart.Items.FirstOrDefault(item => item.TeaId == teaId);
 
-            if (cartItem != null)
+            if (cartItem == null)
             {
-                cartItem.Quantity += quantity;
+                throw new ArgumentException("Cart item is not found", nameof(teaId));
             }
+
+            int itemCurrentQuantity = cartItem.Quantity;
+            if (itemCurrentQuantity + quantity < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(quantity), "Resulting cart item quantity cannot be less than one");
+            }
+
+            cartItem.Quantity += quantity;
 
             await _cartRepository.UpdateEntity(cart);
 
-            return cartItem == null ? null : cartItem.ToCartItemDTO();
+            return cartItem.ToCartItemDTO();
         }
 
         public async Task ClearCart(Guid userId)
