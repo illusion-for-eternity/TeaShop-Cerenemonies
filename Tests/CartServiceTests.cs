@@ -125,7 +125,11 @@ public class CartServiceTests
         var service = CreateService();
         Guid USER_ID = Guid.NewGuid();
         Guid TEA_ID = Guid.NewGuid();
-        Cart cartFromGet = new Cart() { UserId = USER_ID, };
+        Cart cartFromGet = new Cart()
+        {
+            UserId = USER_ID,
+            Items = new List<CartItem>() { new CartItem() { TeaId = TEA_ID, Quantity = 1 } }
+        };
 
         _cartrepo.Setup(g => g.GetCartByUserId(It.IsAny<Guid>())).ReturnsAsync(cartFromGet);
         _cartrepo.Setup(u => u.UpdateEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromGet);
@@ -332,7 +336,6 @@ public class CartServiceTests
         Guid CART_ID = Guid.NewGuid();
         Cart? cartFromGet = null;
         Cart cartFromAdd = new Cart() { CartId = CART_ID, UserId = USER_ID, Items = new List<CartItem>() };
-        CartDTO expectedCart = new CartDTO() { UserId = USER_ID, };
 
         _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
         _cartrepo.Setup(a => a.AddEntity(It.Is<Cart>(c => c.UserId == USER_ID))).ReturnsAsync(cartFromAdd);
