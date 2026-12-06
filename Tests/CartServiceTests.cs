@@ -514,4 +514,68 @@ public class CartServiceTests
     }
 
     #endregion
+
+    #region GetCart
+
+    [Fact]
+    public async Task GetCart_CartExists_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid CART_ID = Guid.NewGuid();
+        Guid CART_ITEM_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart()
+        {
+            CartId = CART_ID,
+            UserId = USER_ID,
+            Items = new List<CartItem>() { new CartItem() { CartItemId = CART_ITEM_ID } }
+        };
+        CartDTO expectedCart = new CartDTO()
+        {
+            CartId = CART_ID,
+            UserId = USER_ID,
+            Items = new List<CartItemDTO>() { new CartItemDTO() { CartItemId = CART_ITEM_ID, } }
+        };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        var actualCart = await service.GetCart(USER_ID);
+
+        // Assert
+        Assert.Equivalent(expectedCart, actualCart, strict: true);
+    }
+
+    [Fact]
+    public async Task GetCart_CartDoesNotExist_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => service.GetCart(USER_ID));
+    }
+
+    [Fact]
+    public async Task GetCart_CallsCartRepositoryGetCartByUserIdOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart();
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.GetCart(USER_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.GetCartByUserId(It.IsAny<Guid>()), Times.Once);
+    }
+
+    #endregion
 }
