@@ -288,4 +288,103 @@ public class CartServiceTests
     }
 
     #endregion
+
+    #region CreateCart
+
+    [Fact]
+    public async Task CreateCart_CartAlreadyExists_ReturnsExpectedResult()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid CART_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { CartId = CART_ID, UserId = USER_ID, Items = new List<CartItem>() };
+        CartDTO expectedCart = new CartDTO() { CartId = CART_ID, UserId = USER_ID, Items = new List<CartItemDTO>() };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        var actualCart = await service.CreateCart(USER_ID);
+
+        // Assert
+        Assert.Equivalent(expectedCart, actualCart, strict: true);
+    }
+
+    [Fact]
+    public async Task CreateCart_CartAlreadyExists_CallsCartRepositoryAddEntityNever()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart cartFromGet = new Cart() { UserId = USER_ID, };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+
+        // Act
+        await service.CreateCart(USER_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.AddEntity(It.IsAny<Cart>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateCart_CartDoesNotExist_ReturnsExpectedUserId()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Guid CART_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+        Cart cartFromAdd = new Cart() { CartId = CART_ID, UserId = USER_ID, Items = new List<CartItem>() };
+        CartDTO expectedCart = new CartDTO() { UserId = USER_ID, };
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(a => a.AddEntity(It.Is<Cart>(c => c.UserId == USER_ID))).ReturnsAsync(cartFromAdd);
+
+        // Act
+        var actualCart = await service.CreateCart(USER_ID);
+
+        // Assert
+        Assert.Equal(USER_ID, actualCart.UserId);
+    }
+
+    [Fact]
+    public async Task CreateCart_CartDoesNotExist_GeneratesCartId()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+        Cart cartFromAdd = new Cart();
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(a => a.AddEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromAdd);
+
+        // Act
+        await service.CreateCart(USER_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.AddEntity(It.Is<Cart>(c => c.CartId != Guid.Empty)), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateCart_CartDoesNotExist_CallsCartRepositoryAddEntityOnce()
+    {
+        // Arrange
+        var service = CreateService();
+        Guid USER_ID = Guid.NewGuid();
+        Cart? cartFromGet = null;
+        Cart cartFromAdd = new Cart();
+
+        _cartrepo.Setup(g => g.GetCartByUserId(USER_ID)).ReturnsAsync(cartFromGet);
+        _cartrepo.Setup(a => a.AddEntity(It.IsAny<Cart>())).ReturnsAsync(cartFromAdd);
+
+        // Act
+        await service.CreateCart(USER_ID);
+
+        // Assert
+        _cartrepo.Verify(r => r.AddEntity(It.IsAny<Cart>()), Times.Once);
+    }
+
+    #endregion
 }
