@@ -3,12 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Support.UI;
 
 namespace SeleniumTests.Guest;
 
 public class RegistrationTests
 {
-    private IWebDriver _driver;
+    private IWebDriver driver;
 
     private const string RegistrationUrl = "http://localhost:5022/Account/Register";
 
@@ -19,8 +20,8 @@ public class RegistrationTests
     [SetUp]
     public void SetUp()
     {
-        _driver = new ChromeDriver();
-        _driver.Manage().Window.Maximize();
+        driver = new ChromeDriver();
+        driver.Manage().Window.Maximize();
 
         _testEmail = $"test_{Guid.NewGuid()}@example.com";
     }
@@ -30,11 +31,11 @@ public class RegistrationTests
     {
         try
         {
-            _driver.Quit();
+            driver.Quit();
         }
         finally
         {
-            _driver.Dispose();
+            driver.Dispose();
             var options = new DbContextOptionsBuilder<DataModelContext>()
                 .UseSqlServer("Server=localhost,1433;Database=TeaShopDB;User Id=sa;Password=fowwiV-jymfyr-xemcy4;TrustServerCertificate=True;")
                 .Options;
@@ -52,30 +53,30 @@ public class RegistrationTests
 
     private void FillRegistrationForm(string personName, string email, string password, string confirmPassword, string phone)
     {
-        _driver.FindElement(By.Id("PersonName")).SendKeys(personName);
-        _driver.FindElement(By.Id("Email")).SendKeys(email);
-        _driver.FindElement(By.Id("Password")).SendKeys(password);
-        _driver.FindElement(By.Id("ConfirmPassword")).SendKeys(confirmPassword);
-        _driver.FindElement(By.Id("Phone")).SendKeys(phone);
+        driver.FindElement(By.Id("PersonName")).SendKeys(personName);
+        driver.FindElement(By.Id("Email")).SendKeys(email);
+        driver.FindElement(By.Id("Password")).SendKeys(password);
+        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(confirmPassword);
+        driver.FindElement(By.Id("Phone")).SendKeys(phone);
     }
 
     [Test]
     public void Register_ValidData_RegistersAndAuthenticatesUser()
     {
-        _driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(RegistrationUrl);
 
         FillRegistrationForm("Test User", _testEmail, ValidPassword, ValidPassword, "0501234567");
 
-        _driver.FindElement(By.ClassName("auth-submit")).Click();
+        driver.FindElement(By.ClassName("auth-submit")).Click();
 
-        var userName = _driver.FindElement(By.ClassName("user-name"));
+        var userName = driver.FindElement(By.ClassName("user-name"));
         Assert.That(userName.Text, Is.EqualTo(_testEmail));
     }
 
     [Test]
     public void Register_EmptyForm_DisplaysRequiredFieldErrors()
     {
-        _driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(RegistrationUrl);
 
         string expectedNameError = "Name can't be blank";
         string expectedEmailError = "Email can't be blank";
@@ -83,30 +84,38 @@ public class RegistrationTests
         string expectedConfirmPasswordError = "Confirm Password can't be blank";
         string expectedPhoneError = "Phone can't be blank";
 
-        var submitButton = _driver.FindElement(By.ClassName("auth-submit"));
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
 
-        var nameError = _driver.FindElement(By.CssSelector("[data-valmsg-for='PersonName']"));
+        wait.Until(d =>
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='PersonName']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Password']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='ConfirmPassword']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Phone']")).Text));
+
+        var nameError = driver.FindElement(By.CssSelector("[data-valmsg-for='PersonName']"));
         Assert.That(nameError.Text, Is.EqualTo(expectedNameError));
 
-        var emailError = _driver.FindElement(By.CssSelector("[data-valmsg-for='Email']"));
+        var emailError = driver.FindElement(By.CssSelector("[data-valmsg-for='Email']"));
         Assert.That(emailError.Text, Is.EqualTo(expectedEmailError));
 
-        var passwordError = _driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
+        var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
         Assert.That(passwordError.Text, Is.EqualTo(expectedPasswordError));
 
-        var confirmPasswordError = _driver.FindElement(By.CssSelector("[data-valmsg-for='ConfirmPassword']"));
+        var confirmPasswordError = driver.FindElement(By.CssSelector("[data-valmsg-for='ConfirmPassword']"));
         Assert.That(confirmPasswordError.Text, Is.EqualTo(expectedConfirmPasswordError));
 
-        var phoneError = _driver.FindElement(By.CssSelector("[data-valmsg-for='Phone']"));
+        var phoneError = driver.FindElement(By.CssSelector("[data-valmsg-for='Phone']"));
         Assert.That(phoneError.Text, Is.EqualTo(expectedPhoneError));
     }
 
     [Test]
     public void Register_InvalidData_DisplaysValidationErrors()
     {
-        _driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(RegistrationUrl);
 
         _testEmail = $"invalid-email-{Guid.NewGuid()}";
 
@@ -115,33 +124,40 @@ public class RegistrationTests
 
         FillRegistrationForm("Test User", _testEmail, ValidPassword, "testtest123!", "1abc1");
 
-        var submitButton = _driver.FindElement(By.ClassName("auth-submit"));
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
-        var emailError = _driver.FindElement(By.CssSelector("[data-valmsg-for='Email']"));
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d =>
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Phone']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='ConfirmPassword']")).Text));
+
+        var emailError = driver.FindElement(By.CssSelector("[data-valmsg-for='Email']"));
         Assert.That(emailError.Text, Is.Not.Empty);
 
-        var phoneError = _driver.FindElement(By.CssSelector("[data-valmsg-for='Phone']"));
+        var phoneError = driver.FindElement(By.CssSelector("[data-valmsg-for='Phone']"));
         Assert.That(phoneError.Text, Is.EqualTo(expectedPhoneError));
 
-        var confirmPasswordError = _driver.FindElement(By.CssSelector("[data-valmsg-for='ConfirmPassword']"));
+        var confirmPasswordError = driver.FindElement(By.CssSelector("[data-valmsg-for='ConfirmPassword']"));
         Assert.That(confirmPasswordError.Text, Is.EqualTo(expectedConfirmPasswordError));
     }
 
     [Test]
     public void Register_InvalidPassword_DisplaysValidationError()
     {
-        _driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(RegistrationUrl);
 
         string invalidPassword = "abc";
         string expectedPasswordError = "Passwords must be at least 6 characters.";
 
         FillRegistrationForm("Test User", _testEmail, invalidPassword, invalidPassword, "0501234567");
 
-        var submitButton = _driver.FindElement(By.ClassName("auth-submit"));
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
-        var passwordError = _driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
+        var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
         Assert.That(passwordError.Text, Does.Contain(expectedPasswordError));
     }
 }

@@ -1,0 +1,159 @@
+using DataModel;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using NUnit.Framework;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Support.UI;
+
+namespace SeleniumTests.Guest;
+
+public class LoginTests
+{
+    private IWebDriver driver = null!;
+
+    private const string LogoutUrl = "http://localhost:5022/Account/Logout";
+    private const string LoginUrl = "http://localhost:5022/Account/Login";
+    private const string RegistrationUrl = "http://localhost:5022/Account/Register";
+    private const string ValidPassword = "Test123!";
+
+    private string _testEmail = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        driver = new ChromeDriver();
+        driver.Manage().Window.Maximize();
+
+        _testEmail = $"test_{Guid.NewGuid():N}@example.com";
+    }
+
+    [TearDown]
+    public async Task TearDown()
+    {
+        try
+        {
+            driver.Quit();
+        }
+        finally
+        {
+            driver.Dispose();
+            var options = new DbContextOptionsBuilder<DataModelContext>()
+                .UseSqlServer("Server=localhost,1433;Database=TeaShopDB;User Id=sa;Password=fowwiV-jymfyr-xemcy4;TrustServerCertificate=True;")
+                .Options;
+
+            await using var context = new DataModelContext(options);
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == _testEmail);
+
+            if (user != null)
+            {
+                context.Users.Remove(user);
+                await context.SaveChangesAsync();
+            }
+        }
+    }
+
+    private void RegisterTestUser()
+    {
+        driver.Navigate().GoToUrl(RegistrationUrl);
+
+        driver.FindElement(By.Id("PersonName")).SendKeys("Test User");
+        driver.FindElement(By.Id("Email")).SendKeys(_testEmail);
+        driver.FindElement(By.Id("Password")).SendKeys(ValidPassword); ;
+        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(ValidPassword); ;
+        driver.FindElement(By.Id("Phone")).SendKeys("0501234567"); ;
+
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+
+        var userName = driver.FindElement(By.ClassName("user-name"));
+
+        Assert.That(userName.Text, Is.EqualTo(_testEmail));
+        driver.Navigate().GoToUrl(LogoutUrl);
+    }
+
+    private void FillLoginForm(string email, string password)
+    {
+        driver.FindElement(By.Id("Email")).SendKeys(email);
+        driver.FindElement(By.Id("Password")).SendKeys(password);
+    }
+
+    [Test]
+    public void Login_ValidCredentials_AuthenticatesUser()
+    {
+        RegisterTestUser();
+
+        driver.Navigate().GoToUrl(LoginUrl);
+
+        FillLoginForm(_testEmail, ValidPassword);
+
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+
+        var userName = driver.FindElement(By.ClassName("user-name"));
+        var cartLink = driver.FindElement(By.LinkText("Cart"));
+        var logoutLink = driver.FindElement(By.LinkText("Logout"));
+
+        Assert.That(userName.Text, Is.EqualTo(_testEmail));
+        Assert.That(cartLink.Displayed, Is.True);
+        Assert.That(logoutLink.Displayed, Is.True);
+    }
+
+    [Test]
+    public void Login_InvalidPassword_DisplaysError()
+    {
+        RegisterTestUser();
+
+        driver.Navigate().GoToUrl(LoginUrl);
+
+        string invalidPassword = "Abcd!234";
+        string expectedError = "Invalid email or password";
+
+        FillLoginForm(_testEmail, invalidPassword);
+
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+        var loginError = driver.FindElement(By.Id("loginError"));
+
+        Assert.That(loginError.Text, Is.EqualTo(expectedError));
+    }
+
+    [Test]
+    public void Login_NonExistentEmail_DisplaysError()
+    {
+        driver.Navigate().GoToUrl(LoginUrl);
+        string expectedError = "Invalid email or password";
+
+        FillLoginForm(_testEmail, ValidPassword);
+
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+        var loginError = driver.FindElement(By.Id("loginError"));
+
+        Assert.That(loginError.Text, Is.EqualTo(expectedError));
+    }
+
+    [Test]
+    public void Login_EmptyForm_DisplaysRequiredFieldErrors()
+    {
+        driver.Navigate().GoToUrl(LoginUrl);
+
+        string expectedEmailError = "Email can't be blank";
+        string expectedPasswordError = "Password can't be blank";
+
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d =>
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text) &&
+            !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Password']")).Text));
+
+        var emailError = driver.FindElement(By.CssSelector("[data-valmsg-for='Email']"));
+        Assert.That(emailError.Text, Is.EqualTo(expectedEmailError));
+
+        var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
+        Assert.That(passwordError.Text, Is.EqualTo(expectedPasswordError));
+    }
+}
