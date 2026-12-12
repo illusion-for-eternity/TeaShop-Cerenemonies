@@ -11,9 +11,9 @@ public class RegistrationTests
 {
     private IWebDriver driver;
 
-    private const string RegistrationUrl = "http://localhost:5022/Account/Register";
+    private const string _registrationUrl = "http://localhost:5022/Account/Register";
 
-    private const string ValidPassword = "Password123!";
+    private const string _validPassword = "Password123!";
 
     private string _testEmail;
 
@@ -31,9 +31,9 @@ public class RegistrationTests
     [Test]
     public void Register_ValidData_RegistersAndAuthenticatesUser()
     {
-        driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(_registrationUrl);
 
-        FillRegistrationForm("Test User", _testEmail, ValidPassword, ValidPassword, "0501234567");
+        FillRegistrationForm("Test User", _testEmail, _validPassword, _validPassword, "0501234567");
 
         driver.FindElement(By.ClassName("auth-submit")).Click();
 
@@ -52,7 +52,7 @@ public class RegistrationTests
     [Test]
     public void Register_EmptyForm_DisplaysRequiredFieldErrors()
     {
-        driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(_registrationUrl);
 
         string expectedNameError = "Name can't be blank";
         string expectedEmailError = "Email can't be blank";
@@ -91,14 +91,14 @@ public class RegistrationTests
     [Test]
     public void Register_InvalidData_DisplaysValidationErrors()
     {
-        driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(_registrationUrl);
 
         _testEmail = $"invalid-email-{Guid.NewGuid()}";
 
         string expectedPhoneError = "Phone number should contain numbers only";
         string expectedConfirmPasswordError = "Password and confirm password do no match";
 
-        FillRegistrationForm("Test User", _testEmail, ValidPassword, "testtest123!", "1abc1");
+        FillRegistrationForm("Test User", _testEmail, _validPassword, "testtest123!", "1abc1");
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
@@ -123,7 +123,7 @@ public class RegistrationTests
     [Test]
     public void Register_InvalidPassword_DisplaysValidationError()
     {
-        driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(_registrationUrl);
 
         string invalidPassword = "abc";
         string expectedPasswordError = "Passwords must be at least 6 characters.";

@@ -8,9 +8,9 @@ namespace SeleniumTests.Guest
     {
         private IWebDriver driver;
 
-        private const string BaseUrl = "http://localhost:5022";
+        private const string _baseUrl = "http://localhost:5022";
 
-        private const string BrandCatalog = "http://localhost:5022/Brand/GetAll";
+        private const string _brandCatalog = "http://localhost:5022/Brand/GetAll";
 
         [SetUp]
         public void Setup()
@@ -24,7 +24,7 @@ namespace SeleniumTests.Guest
         [Test]
         public void TeaCatalog_OpenPage_DisplaysTeaCards()
         {
-            driver.Navigate().GoToUrl(BaseUrl);
+            driver.Navigate().GoToUrl(_baseUrl);
 
             var teaCards = driver.FindElements(By.ClassName("tea-card"));
 
@@ -34,7 +34,7 @@ namespace SeleniumTests.Guest
         [Test]
         public void TeaDetails_ClickDetails_DisplaysExpectedTea()
         {
-            driver.Navigate().GoToUrl(BaseUrl);
+            driver.Navigate().GoToUrl(_baseUrl);
             var teaCard = driver.FindElement(By.ClassName("tea-card"));
             string expectedName = teaCard.FindElement(By.ClassName("tea-title")).Text;
 
@@ -47,7 +47,7 @@ namespace SeleniumTests.Guest
         [Test]
         public void BrandCatalog_OpenPage_DisplaysBrandCards()
         {
-            driver.Navigate().GoToUrl(BrandCatalog);
+            driver.Navigate().GoToUrl(_brandCatalog);
 
             var brandCards = driver.FindElements(By.ClassName("brand-card"));
 
@@ -57,7 +57,7 @@ namespace SeleniumTests.Guest
         [Test]
         public void BrandDetails_ClickDetails_DisplaysExpectedBrand()
         {
-            driver.Navigate().GoToUrl(BrandCatalog);
+            driver.Navigate().GoToUrl(_brandCatalog);
 
             var brandCard = driver.FindElement(By.ClassName("brand-card"));
             string expectedName = brandCard.FindElement(By.ClassName("brand-name")).Text;
@@ -77,7 +77,7 @@ namespace SeleniumTests.Guest
         {
             // Arrange
             Guid teaId = Guid.NewGuid();
-            string url = $"{BaseUrl}/Tea/GetById/{teaId}";
+            string url = $"{_baseUrl}/Tea/GetById/{teaId}";
             string expectedPageText = "404 — PAGE NOT FOUND";
 
             driver.Navigate().GoToUrl(url);
@@ -93,7 +93,7 @@ namespace SeleniumTests.Guest
         public async Task BrandDetails_NonExistentBrandId_DisplaysNotFoundPage()
         {
             Guid brandId = Guid.NewGuid();
-            string url = $"{BaseUrl}/Brand/GetById/{brandId}";
+            string url = $"{_baseUrl}/Brand/GetById/{brandId}";
             string expectedPageText = "404 — PAGE NOT FOUND";
 
             driver.Navigate().GoToUrl(url);

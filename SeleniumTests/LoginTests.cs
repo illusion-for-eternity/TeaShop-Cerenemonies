@@ -12,13 +12,13 @@ public class LoginTests
 {
     private IWebDriver driver;
 
-    private const string LogoutUrl = "http://localhost:5022/Account/Logout";
+    private const string _logoutUrl = "http://localhost:5022/Account/Logout";
 
-    private const string LoginUrl = "http://localhost:5022/Account/Login";
+    private const string _loginUrl = "http://localhost:5022/Account/Login";
 
-    private const string RegistrationUrl = "http://localhost:5022/Account/Register";
+    private const string _registrationUrl = "http://localhost:5022/Account/Register";
 
-    private const string ValidPassword = "Test123!";
+    private const string _validPassword = "Test123!";
 
     private string _testEmail;
 
@@ -31,8 +31,6 @@ public class LoginTests
         _testEmail = $"test_{Guid.NewGuid():N}@example.com";
     }
 
-
-
     #region PositiveTests
 
     [Test]
@@ -40,9 +38,9 @@ public class LoginTests
     {
         RegisterTestUser();
 
-        driver.Navigate().GoToUrl(LoginUrl);
+        driver.Navigate().GoToUrl(_loginUrl);
 
-        FillLoginForm(_testEmail, ValidPassword);
+        FillLoginForm(_testEmail, _validPassword);
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
@@ -71,7 +69,7 @@ public class LoginTests
     {
         RegisterTestUser();
 
-        driver.Navigate().GoToUrl(LoginUrl);
+        driver.Navigate().GoToUrl(_loginUrl);
 
         string invalidPassword = "Abcd!234";
         string expectedError = "Invalid email or password";
@@ -93,10 +91,10 @@ public class LoginTests
     [Test]
     public void Login_NonExistentEmail_DisplaysError()
     {
-        driver.Navigate().GoToUrl(LoginUrl);
+        driver.Navigate().GoToUrl(_loginUrl);
         string expectedError = "Invalid email or password";
 
-        FillLoginForm(_testEmail, ValidPassword);
+        FillLoginForm(_testEmail, _validPassword);
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
@@ -113,7 +111,7 @@ public class LoginTests
     [Test]
     public void Login_EmptyForm_DisplaysRequiredFieldErrors()
     {
-        driver.Navigate().GoToUrl(LoginUrl);
+        driver.Navigate().GoToUrl(_loginUrl);
 
         string expectedEmailError = "Email can't be blank";
         string expectedPasswordError = "Password can't be blank";
@@ -138,12 +136,12 @@ public class LoginTests
 
     private void RegisterTestUser()
     {
-        driver.Navigate().GoToUrl(RegistrationUrl);
+        driver.Navigate().GoToUrl(_registrationUrl);
 
         driver.FindElement(By.Id("PersonName")).SendKeys("Test User");
         driver.FindElement(By.Id("Email")).SendKeys(_testEmail);
-        driver.FindElement(By.Id("Password")).SendKeys(ValidPassword); ;
-        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(ValidPassword); ;
+        driver.FindElement(By.Id("Password")).SendKeys(_validPassword); ;
+        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(_validPassword); ;
         driver.FindElement(By.Id("Phone")).SendKeys("0501234567"); ;
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
@@ -156,7 +154,7 @@ public class LoginTests
         var userName = driver.FindElement(By.ClassName("user-name"));
 
         Assert.That(userName.Text, Is.EqualTo(_testEmail));
-        driver.Navigate().GoToUrl(LogoutUrl);
+        driver.Navigate().GoToUrl(_logoutUrl);
     }
     private void FillLoginForm(string email, string password)
     {
