@@ -1,19 +1,12 @@
-using System.Reflection.Metadata;
 using DataModel;
-using DataModel.Entities;
 using DataModel.IdentityEntities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Repositories;
 using Repositories.Contracts;
 using ServiceContracts;
-using ServiceContracts.DTO;
-using ServiceContracts.DTO.Brand;
-using ServiceContracts.DTO.Tea;
 using ServiceContracts.ServiceContracts;
 using Services;
 

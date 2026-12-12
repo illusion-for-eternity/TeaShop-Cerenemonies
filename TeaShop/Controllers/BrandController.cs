@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceContracts;
-using ServiceContracts.DTO;
 using ServiceContracts.DTO.Brand;
 using ServiceContracts.DTO.Enums;
 

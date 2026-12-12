@@ -1,9 +1,6 @@
-using AutoMapper;
-using DataModel.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceContracts;
-using ServiceContracts.DTO;
 using ServiceContracts.DTO.Brand;
 using ServiceContracts.DTO.Enums;
 using ServiceContracts.DTO.Tea;

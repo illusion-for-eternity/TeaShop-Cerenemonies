@@ -1,5 +1,4 @@
 using DataModel.Entities;
-using DataModel.IdentityEntities;
 
 namespace Repositories.Contracts
 {

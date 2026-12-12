@@ -1,7 +1,6 @@
 using DataModel.IdentityEntities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using ServiceContracts.DTO;
 using ServiceContracts.ServiceContracts;
 using ServiceContracts.DTO.Enums;

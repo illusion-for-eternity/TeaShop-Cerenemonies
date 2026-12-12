@@ -1,4 +1,3 @@
-using ServiceContracts.DTO;
 using ServiceContracts.DTO.Tea;
 
 namespace ServiceContracts

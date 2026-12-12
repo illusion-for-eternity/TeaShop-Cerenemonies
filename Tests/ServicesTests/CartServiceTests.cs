@@ -1,4 +1,3 @@
-using System.Data.Common;
 using DataModel.Entities;
 using Moq;
 using Repositories.Contracts;

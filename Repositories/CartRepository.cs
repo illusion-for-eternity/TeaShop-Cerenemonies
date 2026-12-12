@@ -1,8 +1,6 @@
 using DataModel;
 using DataModel.Entities;
-using DataModel.IdentityEntities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Repositories.Contracts;
 
 namespace Repositories
