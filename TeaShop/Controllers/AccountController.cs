@@ -38,7 +38,7 @@ namespace TeaShop.Controllers
         [Route("[action]")]
         public async Task<IActionResult> Register(RegisterDTO registerDTO)
         {
-            if (ModelState.IsValid == false)//add in the View Later
+            if (ModelState.IsValid == false)
             {
                 return View(registerDTO);
             }
@@ -57,18 +57,7 @@ namespace TeaShop.Controllers
             {
                 if (registerDTO.UserType == UserTypeOptions.Admin && User.IsInRole("Admin"))
                 {
-                    // if (await _roleManager.FindByNameAsync(UserTypeOptions.Admin.ToString()) is null)
-                    // {
-                    //     ApplicationRole applicationRole = new ApplicationRole()
-                    //     {
-                    //         Name = UserTypeOptions.Admin.ToString()
-                    //     };
-
-                    //     await _roleManager.CreateAsync(applicationRole);
-                    // }
-                    await _userManager.AddToRoleAsync(
-                applicationUser, UserTypeOptions.Admin.ToString());
-
+                    await _userManager.AddToRoleAsync(applicationUser, UserTypeOptions.Admin.ToString());
                 }
                 else
                 {
@@ -83,16 +72,14 @@ namespace TeaShop.Controllers
                         await _roleManager.CreateAsync(applicationRole);
                     }
 
-                    await _userManager.AddToRoleAsync(
-                        applicationUser, UserTypeOptions.User.ToString());
+                    await _userManager.AddToRoleAsync(applicationUser, UserTypeOptions.User.ToString());
                 }
 
                 await _cartService.CreateCart(applicationUser.Id);
 
                 if (User.Identity?.IsAuthenticated != true && !User.IsInRole("Admin"))
                 {
-                    await _signInManager.SignInAsync(
-                        applicationUser, isPersistent: false);
+                    await _signInManager.SignInAsync(applicationUser, isPersistent: false);
                 }
 
                 return RedirectToAction(nameof(TeaController.GetAll), "Tea");
@@ -139,7 +126,6 @@ namespace TeaShop.Controllers
             {
                 return RedirectToAction(nameof(TeaController.GetAll), "Tea");
             }
-            // ModelState.AddModelError("Login", "Invalid email or password");
             ViewData["Login"] = "Invalid email or password";
 
             return View(loginDTO);

@@ -31,8 +31,7 @@ namespace TeaShop.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetById(Guid guid)
         {
-            BrandResponse? brandResponse =
-                await _brandService.GetBrandByIdAsync(guid);
+            BrandResponse? brandResponse = await _brandService.GetBrandByIdAsync(guid);
 
             if (brandResponse == null)
             {
@@ -61,8 +60,7 @@ namespace TeaShop.Controllers
         [HttpGet("[action]/{guid:guid}")]
         public async Task<IActionResult> Update(Guid guid)
         {
-            BrandResponse? brandResponse =
-                await _brandService.GetBrandByIdAsync(guid);
+            BrandResponse? brandResponse = await _brandService.GetBrandByIdAsync(guid);
 
             if (brandResponse == null)
             {
@@ -73,8 +71,7 @@ namespace TeaShop.Controllers
         }
 
         [HttpPost("[action]/{guid:guid}")]
-        public async Task<IActionResult> Update(
-            Guid guid, BrandRequest brandRequest)
+        public async Task<IActionResult> Update(Guid guid, BrandRequest brandRequest)
         {
             await _brandService.UpdateBrandAsync(guid, brandRequest);
 

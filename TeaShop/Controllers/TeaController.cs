@@ -7,7 +7,6 @@ using ServiceContracts.DTO;
 using ServiceContracts.DTO.Brand;
 using ServiceContracts.DTO.Enums;
 using ServiceContracts.DTO.Tea;
-//додати обробку помилок в контрелахх (вімдповіді+модел валідейшон)
 namespace TeaShop.Controllers
 {
     [Route("[controller]")]

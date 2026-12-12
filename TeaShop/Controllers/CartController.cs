@@ -82,8 +82,7 @@ namespace TeaShop.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> OrderConfirmation()
         {
-            ApplicationUser? applicationUser =
-                await _userManager.GetUserAsync(User);
+            ApplicationUser? applicationUser = await _userManager.GetUserAsync(User);
 
             if (applicationUser == null)
             {
