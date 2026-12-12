@@ -150,12 +150,18 @@ public class RegistrationTests
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
+
+        driver.FindElement(By.LinkText("Logout")).Click();
+
+        wait.Until(d => d.FindElement(By.LinkText("Login")).Displayed);
+
         driver.Navigate().GoToUrl(_registrationUrl);
         FillRegistrationForm("Test User", _testEmail, _validPassword, _validPassword, "0501234567");
         submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
-        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
         wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text));
 
