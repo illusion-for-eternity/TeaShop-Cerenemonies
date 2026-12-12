@@ -93,3 +93,9 @@
 .role-group label {
   margin: 0;
 }
+
+.field-validation-error,
+.validation-error {
+  color: var(--danger);
+  font-size: 12px;
+}
