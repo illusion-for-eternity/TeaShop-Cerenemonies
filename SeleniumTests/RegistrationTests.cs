@@ -37,7 +37,7 @@ public class RegistrationTests
         driver.FindElement(By.ClassName("auth-submit")).Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
 
         var userName = driver.FindElement(By.ClassName("user-name"));
@@ -63,7 +63,7 @@ public class RegistrationTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d =>
             !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='PersonName']")).Text) &&
             !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text) &&
@@ -103,7 +103,7 @@ public class RegistrationTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d =>
             !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text) &&
             !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Phone']")).Text) &&
@@ -133,7 +133,7 @@ public class RegistrationTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Password']")).Text));
 
         var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));

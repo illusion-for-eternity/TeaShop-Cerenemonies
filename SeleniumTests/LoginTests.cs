@@ -44,7 +44,7 @@ public class LoginTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d =>
                 !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text) &&
                 d.FindElement(By.LinkText("Cart")).Displayed && d.FindElement(By.LinkText("Logout")).Displayed);
@@ -78,7 +78,7 @@ public class LoginTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.Id("loginError")).Text));
 
         var loginError = driver.FindElement(By.Id("loginError"));
@@ -98,7 +98,7 @@ public class LoginTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.Id("loginError")).Text));
 
         var loginError = driver.FindElement(By.Id("loginError"));
@@ -118,7 +118,7 @@ public class LoginTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d =>
             !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text) &&
             !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Password']")).Text));
@@ -146,7 +146,7 @@ public class LoginTests
         submitButton.Click();
 
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
         wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
 
         var userName = driver.FindElement(By.ClassName("user-name"));
