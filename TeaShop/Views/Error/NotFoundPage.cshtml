@@ -1,0 +1,17 @@
+@{
+    ViewBag.Title = "Page Not Found";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/error.css" asp-append-version="true" />
+}
+
+<div class="error-page">
+    <span class="error-icon">🍵</span>
+
+    <span class="error-code">404 — PAGE NOT FOUND</span>
+
+    <a asp-controller="Tea" asp-action="GetAll" class="btn-primary">
+        Back to Catalog
+    </a>
+</div>

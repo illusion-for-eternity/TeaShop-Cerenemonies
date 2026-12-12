@@ -54,6 +54,7 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
 
 var app = builder.Build();
 app.UseStaticFiles();
+app.UseStatusCodePagesWithReExecute("/Error/{0}");
 app.UseRouting();
 // app.UseAuthentication();
 app.UseAuthorization();

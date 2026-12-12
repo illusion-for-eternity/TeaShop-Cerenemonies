@@ -1,0 +1,25 @@
+.error-page {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  padding: 40px 20px;
+}
+
+.error-icon {
+  font-size: 72px;
+}
+
+.error-code {
+  color: #2e5744;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.error-page .btn-primary {
+  margin-top: 10px;
+}
