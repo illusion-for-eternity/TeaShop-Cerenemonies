@@ -140,6 +140,29 @@ public class RegistrationTests
         Assert.That(passwordError.Text, Does.Contain(expectedPasswordError));
     }
 
+    [Test]
+    public void Register_DuplicateEmail_DisplaysValidationError()
+    {
+        driver.Navigate().GoToUrl(_registrationUrl);
+        string expectedEmailError = "A user with this email already exists";
+
+        FillRegistrationForm("Test User", _testEmail, _validPassword, _validPassword, "0501234567");
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+
+        driver.Navigate().GoToUrl(_registrationUrl);
+        FillRegistrationForm("Test User", _testEmail, _validPassword, _validPassword, "0501234567");
+        submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Email']")).Text));
+
+        var emailError = driver.FindElement(By.CssSelector("[data-valmsg-for='Email']"));
+        Assert.That(emailError.Text, Does.Contain(expectedEmailError));
+    }
+
     #endregion
 
     private void FillRegistrationForm(string personName, string email, string password, string confirmPassword, string phone)
