@@ -19,12 +19,7 @@ namespace SeleniumTests.Guest
             driver.Manage().Window.Maximize();
         }
 
-        [TearDown]
-        public void TearDown()
-        {
-            driver.Quit();
-            driver.Dispose();
-        }
+        #region PositiveTests
 
         [Test]
         public void TeaCatalog_OpenPage_DisplaysTeaCards()
@@ -73,6 +68,10 @@ namespace SeleniumTests.Guest
             Assert.That(actualName, Is.EqualTo(expectedName));
         }
 
+        #endregion
+
+        #region NegativeTests
+
         [Test]
         public async Task TeaDetails_NonExistentTeaId_DisplaysNotFoundPage()
         {
@@ -104,6 +103,15 @@ namespace SeleniumTests.Guest
 
             Assert.That(errorCode.Text, Is.EqualTo(expectedPageText));
             Assert.That((int)response.StatusCode, Is.EqualTo(404));
+        }
+
+        #endregion
+
+        [TearDown]
+        public void TearDown()
+        {
+            driver.Quit();
+            driver.Dispose();
         }
     }
 }

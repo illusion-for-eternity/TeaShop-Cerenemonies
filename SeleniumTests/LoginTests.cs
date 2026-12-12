@@ -10,14 +10,17 @@ namespace SeleniumTests.Guest;
 
 public class LoginTests
 {
-    private IWebDriver driver = null!;
+    private IWebDriver driver;
 
     private const string LogoutUrl = "http://localhost:5022/Account/Logout";
+
     private const string LoginUrl = "http://localhost:5022/Account/Login";
+
     private const string RegistrationUrl = "http://localhost:5022/Account/Register";
+
     private const string ValidPassword = "Test123!";
 
-    private string _testEmail = null!;
+    private string _testEmail;
 
     [SetUp]
     public void SetUp()
@@ -28,59 +31,9 @@ public class LoginTests
         _testEmail = $"test_{Guid.NewGuid():N}@example.com";
     }
 
-    [TearDown]
-    public async Task TearDown()
-    {
-        try
-        {
-            driver.Quit();
-        }
-        finally
-        {
-            driver.Dispose();
-            var options = new DbContextOptionsBuilder<DataModelContext>()
-                .UseSqlServer("Server=localhost,1433;Database=TeaShopDB;User Id=sa;Password=fowwiV-jymfyr-xemcy4;TrustServerCertificate=True;")
-                .Options;
 
-            await using var context = new DataModelContext(options);
-            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == _testEmail);
 
-            if (user != null)
-            {
-                context.Users.Remove(user);
-                await context.SaveChangesAsync();
-            }
-        }
-    }
-
-    private void RegisterTestUser()
-    {
-        driver.Navigate().GoToUrl(RegistrationUrl);
-
-        driver.FindElement(By.Id("PersonName")).SendKeys("Test User");
-        driver.FindElement(By.Id("Email")).SendKeys(_testEmail);
-        driver.FindElement(By.Id("Password")).SendKeys(ValidPassword); ;
-        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(ValidPassword); ;
-        driver.FindElement(By.Id("Phone")).SendKeys("0501234567"); ;
-
-        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
-        submitButton.Click();
-
-        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
-
-        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
-
-        var userName = driver.FindElement(By.ClassName("user-name"));
-
-        Assert.That(userName.Text, Is.EqualTo(_testEmail));
-        driver.Navigate().GoToUrl(LogoutUrl);
-    }
-
-    private void FillLoginForm(string email, string password)
-    {
-        driver.FindElement(By.Id("Email")).SendKeys(email);
-        driver.FindElement(By.Id("Password")).SendKeys(password);
-    }
+    #region PositiveTests
 
     [Test]
     public void Login_ValidCredentials_AuthenticatesUser()
@@ -108,6 +61,10 @@ public class LoginTests
         Assert.That(cartLink.Displayed, Is.True);
         Assert.That(logoutLink.Displayed, Is.True);
     }
+
+    #endregion
+
+    #region NegativeTests
 
     [Test]
     public void Login_InvalidPassword_DisplaysError()
@@ -175,5 +132,60 @@ public class LoginTests
 
         var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
         Assert.That(passwordError.Text, Is.EqualTo(expectedPasswordError));
+    }
+
+    #endregion
+
+    private void RegisterTestUser()
+    {
+        driver.Navigate().GoToUrl(RegistrationUrl);
+
+        driver.FindElement(By.Id("PersonName")).SendKeys("Test User");
+        driver.FindElement(By.Id("Email")).SendKeys(_testEmail);
+        driver.FindElement(By.Id("Password")).SendKeys(ValidPassword); ;
+        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(ValidPassword); ;
+        driver.FindElement(By.Id("Phone")).SendKeys("0501234567"); ;
+
+        var submitButton = driver.FindElement(By.ClassName("auth-submit"));
+        submitButton.Click();
+
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
+
+        var userName = driver.FindElement(By.ClassName("user-name"));
+
+        Assert.That(userName.Text, Is.EqualTo(_testEmail));
+        driver.Navigate().GoToUrl(LogoutUrl);
+    }
+    private void FillLoginForm(string email, string password)
+    {
+        driver.FindElement(By.Id("Email")).SendKeys(email);
+        driver.FindElement(By.Id("Password")).SendKeys(password);
+    }
+
+    [TearDown]
+    public async Task TearDown()
+    {
+        try
+        {
+            driver.Quit();
+        }
+        finally
+        {
+            driver.Dispose();
+            var options = new DbContextOptionsBuilder<DataModelContext>()
+                .UseSqlServer("Server=localhost,1433;Database=TeaShopDB;User Id=sa;Password=fowwiV-jymfyr-xemcy4;TrustServerCertificate=True;")
+                .Options;
+
+            await using var context = new DataModelContext(options);
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == _testEmail);
+
+            if (user != null)
+            {
+                context.Users.Remove(user);
+                await context.SaveChangesAsync();
+            }
+        }
     }
 }

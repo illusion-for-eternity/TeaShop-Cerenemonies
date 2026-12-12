@@ -26,39 +26,7 @@ public class RegistrationTests
         _testEmail = $"test_{Guid.NewGuid()}@example.com";
     }
 
-    [TearDown]
-    public async Task TearDown()
-    {
-        try
-        {
-            driver.Quit();
-        }
-        finally
-        {
-            driver.Dispose();
-            var options = new DbContextOptionsBuilder<DataModelContext>()
-                .UseSqlServer("Server=localhost,1433;Database=TeaShopDB;User Id=sa;Password=fowwiV-jymfyr-xemcy4;TrustServerCertificate=True;")
-                .Options;
-
-            await using var context = new DataModelContext(options);
-            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == _testEmail);
-
-            if (user != null)
-            {
-                context.Users.Remove(user);
-                await context.SaveChangesAsync();
-            }
-        }
-    }
-
-    private void FillRegistrationForm(string personName, string email, string password, string confirmPassword, string phone)
-    {
-        driver.FindElement(By.Id("PersonName")).SendKeys(personName);
-        driver.FindElement(By.Id("Email")).SendKeys(email);
-        driver.FindElement(By.Id("Password")).SendKeys(password);
-        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(confirmPassword);
-        driver.FindElement(By.Id("Phone")).SendKeys(phone);
-    }
+    #region PositiveTets
 
     [Test]
     public void Register_ValidData_RegistersAndAuthenticatesUser()
@@ -76,6 +44,10 @@ public class RegistrationTests
         var userName = driver.FindElement(By.ClassName("user-name"));
         Assert.That(userName.Text, Is.EqualTo(_testEmail));
     }
+
+    #endregion
+
+    #region NegativeTests
 
     [Test]
     public void Register_EmptyForm_DisplaysRequiredFieldErrors()
@@ -167,5 +139,41 @@ public class RegistrationTests
 
         var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
         Assert.That(passwordError.Text, Does.Contain(expectedPasswordError));
+    }
+
+    #endregion
+
+    private void FillRegistrationForm(string personName, string email, string password, string confirmPassword, string phone)
+    {
+        driver.FindElement(By.Id("PersonName")).SendKeys(personName);
+        driver.FindElement(By.Id("Email")).SendKeys(email);
+        driver.FindElement(By.Id("Password")).SendKeys(password);
+        driver.FindElement(By.Id("ConfirmPassword")).SendKeys(confirmPassword);
+        driver.FindElement(By.Id("Phone")).SendKeys(phone);
+    }
+
+    [TearDown]
+    public async Task TearDown()
+    {
+        try
+        {
+            driver.Quit();
+        }
+        finally
+        {
+            driver.Dispose();
+            var options = new DbContextOptionsBuilder<DataModelContext>()
+                .UseSqlServer("Server=localhost,1433;Database=TeaShopDB;User Id=sa;Password=fowwiV-jymfyr-xemcy4;TrustServerCertificate=True;")
+                .Options;
+
+            await using var context = new DataModelContext(options);
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == _testEmail);
+
+            if (user != null)
+            {
+                context.Users.Remove(user);
+                await context.SaveChangesAsync();
+            }
+        }
     }
 }
