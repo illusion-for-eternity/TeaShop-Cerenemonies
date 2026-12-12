@@ -40,9 +40,6 @@ namespace TeaShop.Controllers
         {
             if (ModelState.IsValid == false)//add in the View Later
             {
-                ViewBag.Errors = ModelState.Values.SelectMany(prop => prop.Errors)
-                //each property may have one or more errors
-                .Select(temp => temp.ErrorMessage);
                 return View(registerDTO);
             }
 
