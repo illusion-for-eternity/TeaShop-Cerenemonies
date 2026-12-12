@@ -40,23 +40,16 @@ builder.Services.AddDbContext<DataModelContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
-//Enebling identity
-//application layer
 builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
 .AddEntityFrameworkStores<DataModelContext>()
-.AddDefaultTokenProviders()//for "forgot password"
-//repository layer
+.AddDefaultTokenProviders()
 .AddUserStore<UserStore<ApplicationUser, ApplicationRole, DataModelContext, Guid>>()
 .AddRoleStore<RoleStore<ApplicationRole, DataModelContext, Guid>>();
-
-// builder.Services.AddAuthorization();
-
 
 var app = builder.Build();
 app.UseStaticFiles();
 app.UseStatusCodePagesWithReExecute("/Error/{0}");
 app.UseRouting();
-// app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
