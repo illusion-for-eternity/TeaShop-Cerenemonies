@@ -66,6 +66,10 @@ public class LoginTests
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
+
         var userName = driver.FindElement(By.ClassName("user-name"));
 
         Assert.That(userName.Text, Is.EqualTo(_testEmail));
@@ -90,6 +94,12 @@ public class LoginTests
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
 
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d =>
+                !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text) &&
+                d.FindElement(By.LinkText("Cart")).Displayed && d.FindElement(By.LinkText("Logout")).Displayed);
+
         var userName = driver.FindElement(By.ClassName("user-name"));
         var cartLink = driver.FindElement(By.LinkText("Cart"));
         var logoutLink = driver.FindElement(By.LinkText("Logout"));
@@ -113,6 +123,11 @@ public class LoginTests
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
+
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.Id("loginError")).Text));
+
         var loginError = driver.FindElement(By.Id("loginError"));
 
         Assert.That(loginError.Text, Is.EqualTo(expectedError));
@@ -128,6 +143,11 @@ public class LoginTests
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
+
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.Id("loginError")).Text));
+
         var loginError = driver.FindElement(By.Id("loginError"));
 
         Assert.That(loginError.Text, Is.EqualTo(expectedError));

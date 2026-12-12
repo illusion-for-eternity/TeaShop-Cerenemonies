@@ -69,6 +69,10 @@ public class RegistrationTests
 
         driver.FindElement(By.ClassName("auth-submit")).Click();
 
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.ClassName("user-name")).Text));
+
         var userName = driver.FindElement(By.ClassName("user-name"));
         Assert.That(userName.Text, Is.EqualTo(_testEmail));
     }
@@ -156,6 +160,10 @@ public class RegistrationTests
 
         var submitButton = driver.FindElement(By.ClassName("auth-submit"));
         submitButton.Click();
+
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        wait.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(By.CssSelector("[data-valmsg-for='Password']")).Text));
 
         var passwordError = driver.FindElement(By.CssSelector("[data-valmsg-for='Password']"));
         Assert.That(passwordError.Text, Does.Contain(expectedPasswordError));
