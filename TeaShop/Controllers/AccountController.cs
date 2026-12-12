@@ -108,7 +108,11 @@ namespace TeaShop.Controllers
                     {
                         ModelState.AddModelError(nameof(registerDTO.Password), error.Description);
                     }
-                    else if (error.Code.StartsWith(nameof(registerDTO.Email)))
+                    else if (error.Code == "DuplicateUserName" || error.Code == "DuplicateEmail")
+                    {
+                        ModelState.AddModelError(nameof(registerDTO.Email), "A user with this email already exists");
+                    }
+                    else if (error.Code == "InvalidEmail")
                     {
                         ModelState.AddModelError(nameof(registerDTO.Email), error.Description);
                     }
